@@ -27,19 +27,20 @@ const steps = [
   {
     label: 'Failure',
     title: 'The build stopped at npm install.',
-    detail: 'I asked for a version of left-pad that does not exist. The registry returned a 404.',
+    detail:
+      'I put a version of left-pad that doesn’t exist in the demo build. The registry returned a 404.',
     evidence: 'left-pad@999.0.0',
   },
   {
     label: 'Diagnosis',
-    title: 'The log gave the answer.',
+    title: 'The logs pointed to a missing version.',
     detail:
-      'PipelineHealer matched the error to a missing dependency. It had enough evidence to skip the model call.',
+      'PipelineHealer recognised the error from the npm log. It skipped the AI call because a rule already matched.',
     evidence: 'npm ERR! 404 Not Found',
   },
   {
     label: 'Review',
-    title: 'A reviewer got the proposed fix.',
+    title: 'The fix went to a reviewer.',
     detail:
       'PipelineHealer removed the bad entry on a branch and opened pull request #91. It linked the diagnosis to the failed run.',
     evidence: 'fix/update-left-pad',
@@ -101,7 +102,7 @@ export default function Showcase({ project }: { project: 'PipelineHealer' | 'OKE
               key={label}
               aria-pressed={secondView === (i === 1)}
               onClick={() => setSecondView(i === 1)}
-              className="border-b-2 border-transparent py-3 text-sm font-medium text-muted-foreground hover:text-foreground aria-pressed:border-ring aria-pressed:text-foreground"
+              className="border-b-2 border-transparent py-3 focus-visible:outline-offset-[-2px] text-sm font-medium text-muted-foreground hover:text-foreground aria-pressed:border-ring aria-pressed:text-foreground"
             >
               {label}
             </button>
@@ -121,7 +122,12 @@ export default function Showcase({ project }: { project: 'PipelineHealer' | 'OKE
         )}
       </div>
       {capture ? (
-        <div className="relative aspect-[16/9] overflow-hidden bg-black">
+        <div
+          className={cn(
+            'relative overflow-hidden bg-black',
+            pipeline ? 'aspect-[7/5]' : 'aspect-video'
+          )}
+        >
           <Image
             key={capture.src}
             src={capture.src}
@@ -129,10 +135,14 @@ export default function Showcase({ project }: { project: 'PipelineHealer' | 'OKE
             fill
             sizes={
               pipeline
-                ? '(min-width: 1280px) 1360px, (min-width: 900px) 100vw, 170vw'
+                ? '(min-width: 1280px) 1360px, (min-width: 900px) 100vw, 195vw'
                 : '(min-width: 1280px) 780px, (min-width: 900px) 55vw, 100vw'
             }
-            className={cn('object-contain', pipeline && 'origin-top scale-[1.75]')}
+            // Center the evidence column of the wide capture. The expand link keeps the full image.
+            className={cn(
+              'object-contain',
+              pipeline && 'origin-top -translate-x-[7.8%] scale-[1.95] object-top'
+            )}
           />
         </div>
       ) : (

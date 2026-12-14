@@ -9,6 +9,7 @@ import { certifications } from '@/constants/constants';
 import { profile } from '@/content/profile';
 import { skillGroups } from '@/content/skills';
 import { getAllBlogPostsMeta } from '@/lib/blog';
+import { cn } from '@/lib/utils';
 import { safeExternalHref } from '@/lib/url';
 
 const display = localFont({
@@ -283,12 +284,12 @@ export default function HomePage() {
             <MapPin size={18} aria-hidden="true" />
             {profile.location}
           </p>
-          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4 lg:mt-8 lg:gap-x-8">
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4 lg:mt-8 xl:gap-x-8">
             <a
-              className={buttonVariants({
-                className:
-                  'group h-12 gap-3 rounded-sm px-5 text-base font-semibold lg:h-14 lg:px-6 lg:text-lg',
-              })}
+              className={cn(
+                buttonVariants(),
+                'group h-12 gap-3 rounded-sm px-5 text-base font-semibold xl:h-14 xl:px-6 xl:text-lg'
+              )}
               href="#work"
             >
               Selected work{' '}
@@ -299,7 +300,7 @@ export default function HomePage() {
               />
             </a>
             <a
-              className="index-link hidden min-[480px]:inline-flex md:hidden lg:inline-flex"
+              className="index-link hidden min-[480px]:inline-flex md:hidden min-[1080px]:inline-flex"
               href={`mailto:${profile.email}`}
             >
               {profile.email} <ArrowUpRight aria-hidden="true" size={18} />

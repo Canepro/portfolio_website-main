@@ -112,13 +112,13 @@ html.light-theme {
     font-size: clamp(2rem, 4vw, 3.75rem);
     line-height: 1.02;
     font-weight: 780;
-    letter-spacing: -0.06em;
+    letter-spacing: -0.04em;
   }
   .portfolio-index .signature {
     font-family: var(--font-display), var(--font-sans), sans-serif;
     font-size: clamp(4rem, 22vw, 8rem);
-    letter-spacing: -0.085em;
-    line-height: 0.86;
+    letter-spacing: -0.045em;
+    line-height: 0.89;
     margin-left: -0.047em;
     font-weight: 840;
     max-width: 3.95em;
@@ -137,7 +137,7 @@ html.light-theme {
     font-size: clamp(3.25rem, 18vw, 8.5rem);
   }
   .cover {
-    @apply grid items-center pt-9 md:grid-cols-[47%_53%] md:py-5;
+    @apply grid items-center pt-9 md:grid-cols-[47%_53%] md:py-3;
   }
   .cover-role {
     font-family: var(--font-display), var(--font-sans), sans-serif;
@@ -149,7 +149,7 @@ html.light-theme {
   }
   @media (min-width: 768px) {
     .portfolio-index .signature {
-      font-size: min(11.1vw, 9.75rem);
+      font-size: min(10.95vw, 9.75rem);
     }
     .cover-role {
       font-size: min(2.24vw, 2rem);
