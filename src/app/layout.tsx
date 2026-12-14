@@ -48,9 +48,9 @@ export const metadata: Metadata = {
       'I build automation that diagnoses failures, fixes what is safe, and leaves evidence for the rest.',
     images: [
       {
-        url: '/images/hero-architectural-relief.webp',
-        width: 1152,
-        height: 864,
+        url: '/images/vincent-v.webp',
+        width: 1402,
+        height: 1122,
         alt: 'Vincent Mogah portfolio',
       },
     ],
@@ -60,7 +60,7 @@ export const metadata: Metadata = {
     title: `${profile.name} | Site reliability and platform engineer.`,
     description:
       'I build automation that diagnoses failures, fixes what is safe, and leaves evidence for the rest.',
-    images: ['/images/hero-architectural-relief.webp'],
+    images: ['/images/vincent-v.webp'],
   },
 };
 

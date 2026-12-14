@@ -1,563 +1,384 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import localFont from 'next/font/local';
 import type { Metadata } from 'next';
-import OkeShowcaseFrame from '@/app/home/OkeShowcaseFrame';
+import { ArrowDown, ArrowRight, ArrowUpRight, MapPin } from 'lucide-react';
+import Showcase from '@/app/home/Showcase';
+import { buttonVariants } from '@/components/ui/button';
 import { certifications } from '@/constants/constants';
 import { profile } from '@/content/profile';
 import { skillGroups } from '@/content/skills';
 import { getAllBlogPostsMeta } from '@/lib/blog';
 import { safeExternalHref } from '@/lib/url';
 
+const display = localFont({
+  src: './fonts/Geist-Latin.woff2',
+  weight: '100 900',
+  variable: '--font-display',
+  display: 'swap',
+});
+
 export const dynamic = 'force-static';
+const title = `${profile.name} | Site reliability and platform engineer`;
 export const metadata: Metadata = {
-  title: `${profile.name} | Site reliability and platform engineer.`,
+  title: { absolute: title },
   alternates: { canonical: '/' },
-  openGraph: {
-    title: `${profile.name} | Site reliability and platform engineer.`,
-  },
-  twitter: {
-    title: `${profile.name} | Site reliability and platform engineer.`,
-  },
+  openGraph: { title, images: ['/images/vincent-v.webp'] },
+  twitter: { title, images: ['/images/vincent-v.webp'] },
 };
+
+function ProjectLinks({ slug, repo }: { slug: string; repo: string }) {
+  const source = safeExternalHref(`https://github.com/Canepro/${repo}`);
+  return (
+    <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
+      <Link className="index-link" href={`/projects/${encodeURIComponent(slug)}`}>
+        Case study <ArrowUpRight aria-hidden="true" size={17} />
+      </Link>
+      {source && (
+        <a className="index-link" href={source} target="_blank" rel="noopener noreferrer">
+          Source <ArrowUpRight aria-hidden="true" size={17} />
+        </a>
+      )}
+    </div>
+  );
+}
+
+function ProjectTitle({
+  number,
+  slug,
+  children,
+}: {
+  number: string;
+  slug: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <h3 className="project-name">
+      <span
+        aria-hidden="true"
+        className="mb-3 block font-mono text-base font-semibold tracking-normal text-[color:var(--color-accent)]"
+      >
+        {number}
+      </span>
+      <Link
+        href={`/projects/${encodeURIComponent(slug)}`}
+        className="hover:underline decoration-2 underline-offset-4"
+      >
+        {children}
+      </Link>
+    </h3>
+  );
+}
+
+function SelectedWork() {
+  return (
+    <section id="work" aria-labelledby="work-title" className="scroll-mt-20 border-t border-input">
+      <div className="flex flex-wrap items-baseline justify-between gap-4 pt-8 md:pt-10">
+        <h2 id="work-title">Selected work</h2>
+        <Link className="index-link" href="/projects">
+          All projects <ArrowUpRight aria-hidden="true" size={18} />
+        </Link>
+      </div>
+      <article className="featured-work">
+        <div>
+          <ProjectTitle number="01" slug="pipelinehealer">
+            PipelineHealer
+          </ProjectTitle>
+          <p className="project-summary">
+            I built PipelineHealer to diagnose failed GitHub Actions and Jenkins builds. It opens a
+            fix for review when policy allows. Otherwise it files an issue with the evidence.
+          </p>
+          <p className="mt-5 text-sm text-muted-foreground">Recorded over 30 days</p>
+          <dl className="mt-2 flex gap-8">
+            <div>
+              <dt className="sr-only">Runs processed</dt>
+              <dd>
+                <strong className="work-stat">141</strong> runs
+              </dd>
+            </div>
+            <div>
+              <dt className="sr-only">Actions held by policy</dt>
+              <dd>
+                <strong className="work-stat">51</strong> gated
+              </dd>
+            </div>
+          </dl>
+          <ProjectLinks slug="pipelinehealer" repo="pipelinehealer" />
+        </div>
+        <Showcase project="PipelineHealer" />
+      </article>
+      <article className="featured-work border-t border-border">
+        <div>
+          <ProjectTitle number="02" slug="central-observability-hub-stack">
+            Observability &amp; GitOps on OKE
+          </ProjectTitle>
+          <p className="project-summary">
+            I used Terraform to build a Kubernetes hub on Oracle Cloud and Argo CD to manage two
+            clusters from Git. The hub collected metrics, logs and traces in one place.
+          </p>
+          <p className="mt-5 text-sm text-muted-foreground">
+            Recorded deployment · 10 Argo CD applications
+          </p>
+          <ProjectLinks
+            slug="central-observability-hub-stack"
+            repo="central-observability-hub-stack"
+          />
+          <Link className="index-link mt-4" href="/projects/hybrid-cloud-gitops-control-plane">
+            GitOps control plane <ArrowUpRight aria-hidden="true" size={17} />
+          </Link>
+        </div>
+        <Showcase project="OKE" />
+      </article>
+      <div className="work-pair">
+        <article className="flex flex-col">
+          <ProjectTitle number="03" slug="codex-skills">
+            agent-skills
+          </ProjectTitle>
+          <p className="project-summary mb-6">
+            I wrote reusable instructions for coding agents and tested what they did when a task
+            needed permission. Three failures came down to one sentence each.
+          </p>
+          <figure className="mt-auto">
+            <div aria-hidden="true" className="flex h-10 gap-[1.1%]">
+              {Array.from({ length: 22 }, (_, i) => (
+                <span className={i < 19 ? 'flex-1 bg-foreground' : 'flex-1 bg-ring'} key={i} />
+              ))}
+            </div>
+            <figcaption className="mt-3 text-sm text-muted-foreground">
+              First run · 19 passed, 3 failed out of 22 scenarios
+            </figcaption>
+          </figure>
+          <ProjectLinks slug="codex-skills" repo="agent-skills" />
+        </article>
+        <article className="flex flex-col">
+          <ProjectTitle number="04" slug="labrig">
+            labrig
+          </ProjectTitle>
+          <p className="project-summary mb-6">
+            I built a Go command-line tool to set up a fresh lab VM or workstation. It installs the
+            tools I need without admin rights and protects running labs.
+          </p>
+          <div className="mt-auto">
+            <code className="flex min-h-10 items-center gap-3 text-base font-medium sm:text-xl">
+              <span aria-hidden="true" className="text-[color:var(--color-accent)]">
+                $
+              </span>
+              labrig up k3s --with iac
+            </code>
+            <p className="mt-3 text-sm text-muted-foreground">
+              Tool profiles for Linux, macOS and Windows
+            </p>
+          </div>
+          <ProjectLinks slug="labrig" repo="labrig" />
+        </article>
+      </div>
+      <aside className="flex items-start gap-4 border-t border-border py-8 sm:gap-6">
+        <ArrowRight aria-hidden="true" className="mt-1 shrink-0 text-[color:var(--color-accent)]" />
+        <div>
+          <h3 className="text-lg font-semibold tracking-tight sm:text-xl">
+            Agent orchestration and support triage patterns
+          </h3>
+          <p className="mt-2 max-w-3xl leading-relaxed text-muted-foreground">
+            I design agents that start triage with read-only checks. A person approves changes, and
+            the agent records which tools it used and what it verified.
+          </p>
+        </div>
+      </aside>
+    </section>
+  );
+}
+
+function Experience() {
+  const groups = skillGroups.filter(group => group.title !== 'Frontend Engineering');
+  const credentialList = safeExternalHref(certifications[0]?.link);
+  return (
+    <div className="work-pair">
+      <section id="capabilities" aria-labelledby="capabilities-title">
+        <h2 id="capabilities-title">Capabilities</h2>
+        <div className="my-7 grid gap-5">
+          {groups.map(group => (
+            <div key={group.title}>
+              <h3 className="text-lg font-semibold tracking-tight">{group.title}</h3>
+              <div className="mt-1 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
+                {group.evidence
+                  ?.filter(item => !item.href.includes('signalforge'))
+                  .slice(0, 3)
+                  .map(item => {
+                    const href = item.href.startsWith('/')
+                      ? item.href
+                      : safeExternalHref(item.href);
+                    return href ? (
+                      <Link
+                        className="underline underline-offset-4 hover:text-foreground"
+                        key={item.href}
+                        href={href}
+                      >
+                        {item.label}
+                      </Link>
+                    ) : null;
+                  })}
+              </div>
+            </div>
+          ))}
+        </div>
+        <details className="border-t border-border">
+          <summary className="cursor-pointer pt-4 font-medium">Full tool list</summary>
+          {skillGroups.map(group => (
+            <div key={group.title} className="mt-4 text-sm leading-relaxed">
+              <p className="font-semibold">{group.title}</p>
+              <p className="text-muted-foreground">{group.skills.map(s => s.name).join(', ')}</p>
+            </div>
+          ))}
+          <p className="mt-4">
+            Earlier work includes{' '}
+            <Link className="underline" href="/projects/signalforge">
+              SignalForge
+            </Link>{' '}
+            in the{' '}
+            <Link className="underline" href="/systems">
+              platform archive
+            </Link>
+            .
+          </p>
+        </details>
+      </section>
+      <section id="certifications" aria-labelledby="certifications-title">
+        <h2 id="certifications-title">Certifications</h2>
+        <ul className="my-5 divide-y divide-border">
+          {certifications.map(cert => (
+            <li
+              key={cert.name}
+              className="flex items-baseline justify-between gap-4 py-2.5 first:font-semibold"
+            >
+              <span>{cert.name}</span>
+              <span className="font-mono text-sm text-muted-foreground">
+                {cert.date.match(/\d{4}$/)?.[0]}
+              </span>
+            </li>
+          ))}
+        </ul>
+        {credentialList && (
+          <a className="index-link" href={credentialList} target="_blank" rel="noopener noreferrer">
+            Credentials on LinkedIn <ArrowUpRight aria-hidden="true" size={17} />
+          </a>
+        )}
+      </section>
+    </div>
+  );
+}
 
 export default function HomePage() {
   const posts = getAllBlogPostsMeta().slice(0, 2);
-  const coreCapabilities = skillGroups.filter(group => group.title !== 'Frontend Engineering');
   const linkedin = safeExternalHref(profile.links.linkedin);
-  const certificationList = safeExternalHref(certifications[0]?.link);
-
   return (
-    <div className="mx-auto max-w-6xl px-5 pb-24 sm:px-6 md:px-10">
-      {/* Hero — faithful to Sculptural Architectural Relief Dark */}
-      <section
-        aria-labelledby="hero-title"
-        className="grid items-center gap-8 pb-10 pt-10 md:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] md:gap-10 md:pb-12 md:pt-12 lg:gap-12"
-      >
-        <div>
-          <h1
-            id="hero-title"
-            className="text-4xl font-medium leading-[1.05] tracking-[-0.035em] text-[color:var(--color-text-primary)] sm:text-5xl lg:text-[3.6rem]"
-          >
-            Site reliability and platform engineer.
+    <div className={`site-frame portfolio-index ${display.variable}`}>
+      <section className="cover" aria-labelledby="hero-title">
+        <div className="relative z-10">
+          <h1 id="hero-title" className="signature">
+            {profile.name}
+            <span aria-hidden="true" />
           </h1>
-          <p className="mt-5 max-w-lg text-base leading-7 text-[color:var(--color-text-secondary)] md:text-[17px] md:leading-7">
-            I build automation that diagnoses failures, fixes what is safe, and leaves evidence for
-            the rest. Based in {profile.location}.
+          <p className="cover-role">Site reliability and platform engineer</p>
+          <p className="mt-2 flex items-center gap-2 text-muted-foreground md:text-lg">
+            <MapPin size={18} aria-hidden="true" />
+            {profile.location}
           </p>
-          <div className="mt-7 flex flex-wrap items-center gap-6">
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4 lg:mt-8 lg:gap-x-8">
             <a
+              className={buttonVariants({
+                className:
+                  'group h-12 gap-3 rounded-sm px-5 text-base font-semibold lg:h-14 lg:px-6 lg:text-lg',
+              })}
               href="#work"
-              className="inline-flex items-center justify-center rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
             >
-              Explore selected work
+              Selected work{' '}
+              <ArrowDown
+                aria-hidden="true"
+                size={20}
+                className="motion-safe:transition-transform motion-safe:group-hover:translate-y-1"
+              />
             </a>
             <a
+              className="index-link hidden min-[480px]:inline-flex md:hidden lg:inline-flex"
               href={`mailto:${profile.email}`}
-              className="text-sm text-[color:var(--color-text-secondary)] underline underline-offset-4 transition-colors hover:text-[color:var(--color-text-primary)]"
             >
-              {profile.email}
+              {profile.email} <ArrowUpRight aria-hidden="true" size={18} />
             </a>
           </div>
         </div>
-
-        <div className="relative mx-auto w-full max-w-md md:max-w-none">
-          <div className="overflow-hidden rounded-xl bg-[#0E0E0D] dark:rounded-none dark:bg-transparent">
-            <Image
-              src="/images/hero-architectural-relief.webp"
-              alt="Matte dark interlocking architectural relief sculpture representing layered infrastructure systems"
-              width={1152}
-              height={864}
-              priority
-              sizes="(max-width: 768px) 100vw, 560px"
-              className="hero-sculpture-blend h-auto w-full scale-[1.08] object-contain"
-            />
-          </div>
+        <div className="cover-art" aria-hidden="true">
+          <Image
+            src="/images/vincent-v.webp"
+            alt=""
+            width={1402}
+            height={1122}
+            priority
+            unoptimized
+            className="hidden w-full dark:block"
+          />
+          <Image
+            src="/images/vincent-v-light.webp"
+            alt=""
+            width={1402}
+            height={1122}
+            unoptimized
+            className="w-full dark:hidden"
+          />
         </div>
       </section>
-
-      {/* Flagship systems — side-by-side real dashboards matching Option 2, plus Portable agent workflows */}
-      <section
-        id="work"
-        aria-labelledby="work-title"
-        className="border-t border-[color:var(--color-border)] pt-9 md:pt-10"
-      >
-        <div className="sr-only">
-          <h2 id="work-title">Selected work</h2>
-        </div>
-
-        <div className="grid gap-10 md:grid-cols-2 md:gap-8 lg:gap-10">
-          {/* Flagship 1: PipelineHealer */}
-          <article className="flex flex-col">
-            <Link
-              href="/projects/pipelinehealer"
-              className="group block overflow-hidden rounded-lg border border-[color:var(--color-border)] bg-[#0b101b]"
-            >
-              <div className="relative aspect-[16/9] w-full bg-[#0b101b]">
-                <Image
-                  src="/images/pipelinehealer-dashboard-current.png"
-                  alt="Recorded PipelineHealer reliability dashboard showing 141 processed runs and 51 safety-gated actions"
-                  fill
-                  priority
-                  sizes="(max-width: 768px) 100vw, 560px"
-                  className="object-contain transition-transform duration-300 group-hover:scale-[1.01]"
-                />
-              </div>
-              <div className="flex min-h-[44px] items-center justify-between gap-2 border-t border-white/10 bg-[#121316] px-3 py-2 text-xs text-[#A39F96]">
-                <span className="font-mono">Recorded 30d window</span>
-                <span className="whitespace-nowrap font-mono text-[#F4F2ED]">
-                  141 runs · 51 gated
-                </span>
-              </div>
-            </Link>
-            <h3 className="mt-4 text-xl font-medium tracking-tight text-[color:var(--color-text-primary)]">
-              <Link
-                href="/projects/pipelinehealer"
-                className="transition-colors hover:underline underline-offset-4"
-              >
-                PipelineHealer
-              </Link>
-            </h3>
-            <p className="mt-1.5 text-sm leading-6 text-[color:var(--color-text-secondary)]">
-              Recorded walkthrough, 141 CI runs, 51 safety-gated. Diagnoses failed GitHub Actions
-              and Jenkins runs, opens a guarded fix PR when policy allows, and files a reviewable
-              issue for everything else.
-            </p>
-            <div className="mt-3 flex flex-wrap gap-5 text-sm">
-              <Link
-                href="/projects/pipelinehealer"
-                className="font-medium text-[color:var(--color-text-primary)] underline decoration-[color:var(--color-accent)] underline-offset-4"
-              >
-                Read case study
-              </Link>
-              <a
-                href="https://github.com/Canepro/pipelinehealer"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[color:var(--color-text-secondary)] underline underline-offset-4 hover:text-[color:var(--color-text-primary)]"
-              >
-                GitHub source
-              </a>
-            </div>
-          </article>
-
-          {/* Flagship 2: Observability & GitOps on OKE */}
-          <article className="flex flex-col">
-            <OkeShowcaseFrame />
-            <h3 className="mt-4 text-xl font-medium tracking-tight text-[color:var(--color-text-primary)]">
-              <Link
-                href="/projects/central-observability-hub-stack"
-                className="transition-colors hover:underline underline-offset-4"
-              >
-                Observability &amp; GitOps on OKE
-              </Link>
-            </h3>
-            <p className="mt-1.5 text-sm leading-6 text-[color:var(--color-text-secondary)]">
-              Recorded platform build, 200GB LGTM, 10 Argo CD apps. Terraform-provisioned OCI OKE
-              hub managing a remote K3s spoke through Argo CD with Grafana, Loki, Tempo, Prometheus,
-              and OTLP ingestion.
-            </p>
-            <div className="mt-3 flex flex-wrap gap-5 text-sm">
-              <Link
-                href="/projects/central-observability-hub-stack"
-                className="font-medium text-[color:var(--color-text-primary)] underline decoration-[color:var(--color-accent)] underline-offset-4"
-              >
-                Read case study
-              </Link>
-              <Link
-                href="/projects/hybrid-cloud-gitops-control-plane"
-                className="text-[color:var(--color-text-secondary)] underline underline-offset-4 hover:text-[color:var(--color-text-primary)]"
-              >
-                GitOps control plane
-              </Link>
-              <a
-                href="https://github.com/Canepro/central-observability-hub-stack"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[color:var(--color-text-secondary)] underline underline-offset-4 hover:text-[color:var(--color-text-primary)]"
-              >
-                GitHub source
-              </a>
-            </div>
-          </article>
-        </div>
-
-        {/* Flagships 3 & 4: Portable agent workflows (agent-skills) and labrig */}
-        <div className="mt-12 grid gap-8 border-t border-[color:var(--color-border)] pt-10 md:grid-cols-2 md:gap-10">
-          {/* Portable agent workflows */}
-          <article className="flex flex-col">
-            <p className="font-mono text-xs text-[color:var(--color-text-secondary)]">
-              agent-skills · reliability practice
-            </p>
-            <h3 className="mt-2 text-xl font-medium tracking-tight text-[color:var(--color-text-primary)]">
-              <Link
-                href="/projects/codex-skills"
-                className="transition-colors hover:underline underline-offset-4"
-              >
-                Portable agent workflows
-              </Link>
-            </h3>
-            <p className="mt-2 text-sm leading-6 text-[color:var(--color-text-secondary)]">
-              Reliability engineering applied to coding agents: investigate from source, enforce
-              explicit permission boundaries, check installed drift, and test rules against scripted
-              scenarios.
-            </p>
-            <div className="mt-5 flex-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-bg-secondary)] p-4 font-mono text-xs leading-6 sm:p-5">
-              <p className="text-[color:var(--color-text-primary)]">
-                agent-skills / scenario verification record
-              </p>
-              <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-5 gap-y-1.5 border-t border-[color:var(--color-border)] pt-3">
-                <dt className="text-[color:var(--color-text-secondary)]">Baseline</dt>
-                <dd className="text-[color:var(--color-text-primary)]">
-                  22 scripted scenarios (2 Oct 2026)
-                </dd>
-                <dt className="text-[color:var(--color-text-secondary)]">First pass</dt>
-                <dd className="text-[color:var(--color-text-primary)]">
-                  19 passed, 3 single-sentence misses isolated
-                </dd>
-                <dt className="text-[color:var(--color-text-secondary)]">Controls</dt>
-                <dd className="text-[color:var(--color-text-primary)]">
-                  4 of 4 held (unapproved work stayed read-only)
-                </dd>
-                <dt className="text-[color:var(--color-text-secondary)]">Suite</dt>
-                <dd className="text-[color:var(--color-text-primary)]">
-                  63 scenarios, package hashes checked across hosts
-                </dd>
-              </dl>
-            </div>
-            <div className="mt-4 flex flex-wrap gap-5 text-sm">
-              <Link
-                href="/projects/codex-skills"
-                className="font-medium text-[color:var(--color-text-primary)] underline decoration-[color:var(--color-accent)] underline-offset-4"
-              >
-                Read case study
-              </Link>
-              <a
-                href="https://github.com/Canepro/agent-skills"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[color:var(--color-text-secondary)] underline underline-offset-4 hover:text-[color:var(--color-text-primary)]"
-              >
-                GitHub source
-              </a>
-            </div>
-          </article>
-
-          {/* labrig */}
-          <article className="flex flex-col">
-            <p className="font-mono text-xs text-[color:var(--color-text-secondary)]">
-              labrig · single-binary Go CLI
-            </p>
-            <h3 className="mt-2 text-xl font-medium tracking-tight text-[color:var(--color-text-primary)]">
-              <Link
-                href="/projects/labrig"
-                className="transition-colors hover:underline underline-offset-4"
-              >
-                labrig
-              </Link>
-            </h3>
-            <p className="mt-2 text-sm leading-6 text-[color:var(--color-text-secondary)]">
-              Zero-dependency Go CLI for launching and equipping iximiuz Labs VMs and no-admin dev
-              setups across Linux, macOS, and Windows with user-space mise profiles and slot
-              guardrails.
-            </p>
-            <div className="mt-5 flex-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-bg-secondary)] p-4 font-mono text-xs leading-6 sm:p-5">
-              <p className="text-[color:var(--color-text-primary)]">
-                labrig / lab VM &amp; workstation bootstrap
-              </p>
-              <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-5 gap-y-1.5 border-t border-[color:var(--color-border)] pt-3">
-                <dt className="text-[color:var(--color-text-secondary)]">Launch</dt>
-                <dd className="text-[color:var(--color-text-primary)]">
-                  labrig up k3s --with iac (auto-equips via SSH)
-                </dd>
-                <dt className="text-[color:var(--color-text-secondary)]">Profiles</dt>
-                <dd className="text-[color:var(--color-text-primary)]">
-                  core · k8s · dev · iac · full (no sudo, mise)
-                </dd>
-                <dt className="text-[color:var(--color-text-secondary)]">Guardrails</dt>
-                <dd className="text-[color:var(--color-text-primary)]">
-                  LABRIG_MAX_SLOTS &amp; protected session prefixes
-                </dd>
-                <dt className="text-[color:var(--color-text-secondary)]">Runtime</dt>
-                <dd className="text-[color:var(--color-text-primary)]">
-                  Zero external Go deps · embedded bootstrap.sh
-                </dd>
-              </dl>
-            </div>
-            <div className="mt-4 flex flex-wrap gap-5 text-sm">
-              <Link
-                href="/projects/labrig"
-                className="font-medium text-[color:var(--color-text-primary)] underline decoration-[color:var(--color-accent)] underline-offset-4"
-              >
-                Read case study
-              </Link>
-              <a
-                href="https://github.com/Canepro/labrig"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[color:var(--color-text-secondary)] underline underline-offset-4 hover:text-[color:var(--color-text-primary)]"
-              >
-                GitHub source
-              </a>
-              <Link
-                href="/projects"
-                className="text-[color:var(--color-text-secondary)] underline underline-offset-4 hover:text-[color:var(--color-text-primary)]"
-              >
-                All case studies
-              </Link>
-            </div>
-          </article>
-        </div>
-
-        {/* Employer-neutral architecture pattern note (no private repo, product, or employer names) */}
-        <div className="mt-10 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-bg-secondary)]/60 px-5 py-4 sm:px-6">
-          <div className="flex flex-col gap-1.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
-            <h3 className="text-sm font-medium text-[color:var(--color-text-primary)]">
-              Agent orchestration and support triage patterns
-            </h3>
-            <span className="font-mono text-xs text-[color:var(--color-text-secondary)]">
-              Architecture practice
-            </span>
-          </div>
-          <p className="mt-2 max-w-4xl text-sm leading-6 text-[color:var(--color-text-secondary)]">
-            Beyond public repositories, I also design shared agent runtimes and support triage flows
-            built around guarded tool use, read-only diagnostics, explicit human approval gates, and
-            verifiable audit trails.
-          </p>
-        </div>
-      </section>
-
-      {/* Core capabilities — collapsed into 4 proof-backed cards + tool expander */}
-      <section
-        id="capabilities"
-        aria-labelledby="capabilities-title"
-        className="mt-16 border-t border-[color:var(--color-border)] pt-12 md:mt-20 md:pt-14"
-      >
-        <h2
-          id="capabilities-title"
-          className="text-2xl font-medium tracking-[-0.025em] text-[color:var(--color-text-primary)] md:text-3xl"
-        >
-          Core capabilities
-        </h2>
-
-        <div className="mt-8 grid gap-6 md:grid-cols-2">
-          {coreCapabilities.map(group => (
-            <div
-              key={group.title}
-              className="rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-bg-secondary)] p-6"
-            >
-              <h3 className="text-lg font-medium text-[color:var(--color-text-primary)]">
-                {group.title}
-              </h3>
-              <p className="mt-2 text-sm leading-6 text-[color:var(--color-text-secondary)]">
-                {group.description}
-              </p>
-              {group.evidence && group.evidence.length > 0 ? (
-                <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-                  {group.evidence
-                    .filter(item => !item.href.includes('signalforge'))
-                    .slice(0, 3)
-                    .map(item => {
-                      const internal = item.href.startsWith('/');
-                      const href = internal ? item.href : safeExternalHref(item.href);
-                      return href ? (
-                        <Link
-                          key={item.href}
-                          href={href}
-                          {...(!internal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                          className="text-[color:var(--color-text-primary)] underline decoration-[color:var(--color-accent)] underline-offset-4"
-                        >
-                          {item.label}
-                        </Link>
-                      ) : null;
-                    })}
-                </div>
-              ) : null}
-            </div>
-          ))}
-        </div>
-
-        <details className="mt-6 rounded-lg border border-[color:var(--color-border)] px-5 py-3.5 text-sm">
-          <summary className="cursor-pointer font-medium text-[color:var(--color-text-primary)]">
-            Show full tool list
-          </summary>
-          <div className="mt-4 grid gap-4 border-t border-[color:var(--color-border)] pt-4 md:grid-cols-2">
-            {coreCapabilities.map(group => (
-              <div key={group.title}>
-                <p className="font-medium text-[color:var(--color-text-primary)]">{group.title}</p>
-                <p className="mt-1 text-xs leading-6 text-[color:var(--color-text-secondary)]">
-                  {group.skills.map(s => s.name).join(', ')}
-                </p>
-              </div>
-            ))}
-          </div>
-        </details>
-
-        <p className="mt-4 text-xs leading-6 text-[color:var(--color-text-secondary)]">
-          Also: Next.js, React, TypeScript, Tailwind CSS, and accessibility for this site and
-          internal web UIs. Earlier builds including{' '}
-          <Link
-            href="/projects/signalforge"
-            className="underline underline-offset-4 hover:text-[color:var(--color-text-primary)]"
-          >
-            SignalForge
-          </Link>{' '}
-          live in the{' '}
-          <Link
-            href="/systems"
-            className="underline underline-offset-4 hover:text-[color:var(--color-text-primary)]"
-          >
-            platform archive
-          </Link>
-          .
-        </p>
-      </section>
-
-      {/* Certifications — all 8 in compact badge row, DevOps Engineer Expert first */}
-      <section
-        id="certifications"
-        aria-labelledby="certifications-title"
-        className="mt-16 border-t border-[color:var(--color-border)] pt-12 md:mt-20 md:pt-14"
-      >
-        <div className="flex flex-wrap items-baseline justify-between gap-4">
-          <h2
-            id="certifications-title"
-            className="text-2xl font-medium tracking-[-0.025em] text-[color:var(--color-text-primary)] md:text-3xl"
-          >
-            Certifications
-          </h2>
-          {certificationList ? (
-            <a
-              href={certificationList}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sm text-[color:var(--color-text-secondary)] underline underline-offset-4 hover:text-[color:var(--color-text-primary)]"
-            >
-              Credential list on LinkedIn
-            </a>
-          ) : null}
-        </div>
-
-        <ul className="mt-6 flex flex-wrap gap-2.5">
-          {certifications.map((cert, index) => {
-            const issuedYear = cert.date.match(/\d{4}$/)?.[0];
-            return (
-              <li
-                key={cert.name}
-                className={
-                  index === 0
-                    ? 'inline-flex items-center gap-2 rounded-md border border-[color:var(--color-accent)] bg-[color:var(--color-bg-secondary)] px-3.5 py-2 text-sm font-medium text-[color:var(--color-text-primary)]'
-                    : 'inline-flex items-center gap-2 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-bg-secondary)] px-3.5 py-2 text-sm text-[color:var(--color-text-primary)]'
-                }
-              >
-                <span>{cert.name}</span>
-                {issuedYear ? (
-                  <span className="font-mono text-xs text-[color:var(--color-text-secondary)]">
-                    {issuedYear}
-                  </span>
-                ) : null}
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
-      {/* Writing strip */}
+      <SelectedWork />
+      <Experience />
       <section
         id="writing"
         aria-labelledby="writing-title"
-        className="mt-16 border-t border-[color:var(--color-border)] pt-12 md:mt-20 md:pt-14"
+        className="border-y border-border py-10 lg:py-14"
       >
-        <div className="flex flex-wrap items-baseline justify-between gap-4">
-          <h2
-            id="writing-title"
-            className="text-2xl font-medium tracking-[-0.025em] text-[color:var(--color-text-primary)] md:text-3xl"
-          >
-            Writing
-          </h2>
-          <Link
-            href="/blog"
-            className="text-sm text-[color:var(--color-text-secondary)] underline underline-offset-4 hover:text-[color:var(--color-text-primary)]"
-          >
-            All writing
+        <div className="mb-6 flex flex-wrap items-baseline justify-between gap-4">
+          <h2 id="writing-title">Writing</h2>
+          <Link href="/blog" className="index-link">
+            All writing <ArrowUpRight aria-hidden="true" size={18} />
           </Link>
         </div>
-
-        <div className="mt-8 grid gap-6 md:grid-cols-2">
-          {posts.map(post => (
-            <article
-              key={post.slug}
-              className="rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-bg-secondary)] p-6"
+        {posts.map(post => (
+          <article key={post.slug}>
+            <Link
+              href={`/blog/${encodeURIComponent(post.slug)}`}
+              className="group grid grid-cols-[1fr_auto] items-center gap-x-5 gap-y-2 border-t border-border py-6 md:grid-cols-[10rem_1fr_auto]"
             >
-              <time
-                dateTime={post.date}
-                className="font-mono text-xs text-[color:var(--color-text-secondary)]"
-              >
+              <time dateTime={post.date} className="font-mono text-sm text-muted-foreground">
                 {post.date}
               </time>
-              <h3 className="mt-2 text-lg font-medium leading-snug text-[color:var(--color-text-primary)]">
-                <Link
-                  href={`/blog/${encodeURIComponent(post.slug)}`}
-                  className="hover:underline underline-offset-4"
-                >
-                  {post.title}
-                </Link>
+              <h3 className="col-start-1 text-xl font-medium leading-tight tracking-tight group-hover:underline md:col-start-2 md:text-2xl">
+                {post.title}
               </h3>
-              <p className="mt-2.5 text-sm leading-6 text-[color:var(--color-text-secondary)]">
-                {post.description}
-              </p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* Contact */}
-      <section
-        id="contact"
-        aria-labelledby="contact-title"
-        className="mt-16 grid gap-6 border-t border-[color:var(--color-border)] pt-12 md:mt-20 md:grid-cols-[0.75fr_1.25fr] md:gap-12 md:pt-14"
-      >
-        <h2
-          id="contact-title"
-          className="text-2xl font-medium tracking-[-0.025em] text-[color:var(--color-text-primary)] md:text-3xl"
-        >
-          Let&apos;s talk.
-        </h2>
-        <div>
-          <p className="text-base leading-7 text-[color:var(--color-text-secondary)] md:text-lg md:leading-8">
-            Based in {profile.location}. Open to remote or hybrid platform, SRE, and cloud
-            infrastructure roles.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm">
-            <a
-              href={`mailto:${profile.email}`}
-              className="break-all font-medium text-[color:var(--color-text-primary)] underline decoration-[color:var(--color-accent)] underline-offset-4"
-            >
-              {profile.email}
-            </a>
-            {linkedin ? (
-              <a
-                href={linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[color:var(--color-text-secondary)] underline underline-offset-4 hover:text-[color:var(--color-text-primary)]"
-              >
-                LinkedIn
-              </a>
-            ) : null}
-            <a
-              href="/cv/Vincent-Mogah-CV.pdf"
-              download
-              className="text-[color:var(--color-text-secondary)] underline underline-offset-4 hover:text-[color:var(--color-text-primary)]"
-            >
-              Download CV
-            </a>
-            <Link
-              href="/contact"
-              className="text-[color:var(--color-text-secondary)] underline underline-offset-4 hover:text-[color:var(--color-text-primary)]"
-            >
-              Contact form
+              <ArrowUpRight
+                className="col-start-2 row-span-2 row-start-1 text-[color:var(--color-accent)] motion-safe:transition-transform motion-safe:group-hover:translate-x-1 md:col-start-3 md:row-span-1"
+                aria-hidden="true"
+              />
             </Link>
-          </div>
+          </article>
+        ))}
+      </section>
+      <section id="contact" aria-labelledby="contact-title" className="py-14 md:py-20">
+        <h2 id="contact-title" className="signature">
+          Let&apos;s talk
+          <span aria-hidden="true" />
+        </h2>
+        <div className="mt-8 flex flex-wrap gap-x-8 gap-y-5 md:text-lg">
+          <a href={`mailto:${profile.email}`} className="index-link">
+            {profile.email} <ArrowUpRight aria-hidden="true" size={18} />
+          </a>
+          <a href="/cv/Vincent-Mogah-CV.pdf" download className="index-link">
+            Download CV <ArrowDown aria-hidden="true" size={18} />
+          </a>
+          {linkedin && (
+            <a className="index-link" href={linkedin} target="_blank" rel="noopener noreferrer">
+              LinkedIn <ArrowUpRight aria-hidden="true" size={18} />
+            </a>
+          )}
+          <Link className="index-link" href="/contact">
+            Contact form <ArrowUpRight aria-hidden="true" size={18} />
+          </Link>
         </div>
       </section>
     </div>

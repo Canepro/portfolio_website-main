@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { ArrowUpRight, Mail, Menu, X } from 'lucide-react';
 import SimpleThemeToggle from '@/components/ThemeToggle/SimpleThemeToggle';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -100,10 +100,10 @@ export default function Header() {
           className={cn(
             mobile
               ? 'border-b border-[color:var(--color-border)] py-5 text-2xl'
-              : 'px-1 py-2 text-sm transition-colors',
+              : 'px-1 py-2 font-medium transition-colors',
             active
               ? 'font-medium text-[color:var(--color-text-primary)]'
-              : 'text-[color:var(--color-text-secondary)] hover:text-[color:var(--color-text-primary)]'
+              : 'hover:text-[color:var(--color-accent)]'
           )}
         >
           {item.label}
@@ -112,45 +112,43 @@ export default function Header() {
     });
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[color:var(--color-border)] bg-[color:var(--color-bg-primary)]/95 backdrop-blur-sm">
-      <div
-        ref={barRef}
-        className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-3 px-5 sm:px-6 md:px-10"
-      >
-        <Link
-          href="/"
-          className="text-[15px] font-medium tracking-tight text-[color:var(--color-text-primary)]"
-        >
-          {profile.name}
+    <header className="sticky top-0 z-50 bg-background">
+      <div ref={barRef} className="site-frame flex h-16 items-center justify-between gap-3 md:h-20">
+        <Link href="/" className="inline-flex min-h-11 items-center" aria-label={profile.name}>
+          <svg aria-hidden="true" viewBox="0 0 70 28" fill="currentColor" className="w-12 md:w-14">
+            <path d="M0 0h9l7 18-6 7.5zM11 28 33 0h10L21 28zM36 12l8-10v14l-8 10zm1 16L59 0h10L47 28zM61 12l8-10v26h-8z" />
+          </svg>
         </Link>
 
-        <div className="flex items-center gap-3 sm:gap-6">
-          <nav className="hidden items-center gap-6 md:flex" aria-label="Primary">
+        <div className="flex items-center gap-1 sm:gap-3">
+          <nav className="hidden items-center mr-3 gap-4 md:flex lg:gap-8" aria-label="Primary">
             {links()}
             <a
               href="/cv/Vincent-Mogah-CV.pdf"
               download
-              className="px-1 py-2 text-sm text-[color:var(--color-text-secondary)] transition-colors hover:text-[color:var(--color-text-primary)]"
+              className="inline-flex items-center gap-1 py-2 font-medium hover:text-[color:var(--color-accent)]"
             >
-              Download CV
+              Download CV <ArrowUpRight aria-hidden="true" size={18} />
             </a>
           </nav>
 
           <a
             href={`mailto:${profile.email}`}
-            className="shrink-0 px-1 py-2 text-sm text-[color:var(--color-text-secondary)] transition-colors hover:text-[color:var(--color-text-primary)]"
+            aria-label="Email Vincent"
+            title="Email Vincent"
+            className="grid size-11 shrink-0 place-items-center hover:text-[color:var(--color-accent)]"
           >
-            Email Vincent
+            <Mail aria-hidden="true" size={20} strokeWidth={1.6} />
           </a>
 
-          <SimpleThemeToggle className="h-8 w-8 rounded-md border-transparent bg-transparent text-[color:var(--color-text-secondary)] hover:bg-[color:var(--color-bg-secondary)] hover:text-[color:var(--color-text-primary)]" />
+          <SimpleThemeToggle className="h-11 w-11 rounded-md border-transparent bg-transparent text-foreground hover:bg-secondary [&_svg]:size-5" />
 
           <Button
             ref={openerRef}
             type="button"
             variant="ghost"
             size="icon"
-            className="h-8 w-8 rounded-md hover:bg-[color:var(--color-bg-secondary)] md:hidden"
+            className="h-11 w-11 rounded-md hover:bg-[color:var(--color-bg-secondary)] md:hidden"
             aria-label="Open menu"
             aria-controls="mobile-menu"
             aria-expanded={open}
