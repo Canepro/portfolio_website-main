@@ -1,6 +1,53 @@
 import type { ProjectDetail } from '../types/project';
 
 export const projectDetails: Record<string, ProjectDetail> = {
+  labrig: {
+    slug: 'labrig',
+    longDescription: `labrig is a single-binary Go CLI for launching and equipping iximiuz Labs playgrounds and non-admin development environments across Linux, macOS, and Windows.
+
+1. Launch any iximiuz catalog playground (\`ubuntu\`, \`docker\`, \`podman\`, \`k3s\`, \`golang\`, \`nodejs\`, \`python\`, \`fedora\`) with \`labrig up <playground>\`.
+2. Auto-equip user-space CLI tool profiles over SSH through \`mise\` with no \`sudo\`, skipping tools already on \`PATH\`.
+3. Enforce slot and protected-prefix guardrails so interactive labs never crowd out or delete automated sessions.
+4. Equip stock browser VMs with an embedded one-line \`bootstrap.sh\`, or configure locked-down Windows setups with \`labrig setup --apply\` (User \`PATH\` only).
+
+## Tool profiles
+
+- **\`core\`** (always included): \`jq\`, \`yq\`, \`rg\`, \`fd\`, \`bat\`, \`eza\`, \`fzf\`, \`zoxide\`, \`gh\`, \`starship\`
+- **\`k8s\`** (\`--with k8s\`, auto on \`k3s\`/\`k8s-*\`): \`kubectl\`, \`helm\`, \`k9s\`, \`stern\`
+- **\`dev\`** (\`--with dev\`): \`go\`, \`uv\`, \`node\` (LTS), \`pnpm\`, \`bun\`, \`shellcheck\`, \`delta\`
+- **\`iac\`** (\`--with iac\`): \`terraform\`, \`opentofu\`
+- **\`full\`**: all profiles combined
+
+## Guardrails and verification
+
+- \`LABRIG_MAX_SLOTS\` blocks new launches when active sessions hit the configured limit, serialized through a local lockfile.
+- \`LABRIG_PROTECTED_PREFIXES\` blocks tearing down protected or automated lab sessions.
+- Zero external Go dependencies; \`scripts/check-repo.sh\` runs \`gofmt\`, \`go vet\`, \`go test -race ./...\`, \`shellcheck\`, and cross-OS builds (\`linux\`, \`darwin\`, \`windows\`).
+
+## Source
+
+- **Repository:** https://github.com/Canepro/labrig`,
+    challenges: [
+      'Stock lab VMs and locked-down developer workstations lack everyday SRE and Kubernetes tools',
+      'Hand-installing tools across disposable labs wastes time and drifts across operating systems',
+      'Interactive playground runs can accidentally exhaust account slots or tear down automated sessions',
+      'Windows setups without administrator rights risk corrupting Machine PATH if scripted carelessly',
+    ],
+    solutions: [
+      'Single static Go binary with zero external dependencies and embedded bootstrap scripts and shell aliases',
+      'User-space mise profiles (core, k8s, dev, iac, full) that skip preinstalled binaries and require no sudo',
+      'Local lockfile slot enforcement (LABRIG_MAX_SLOTS) and LABRIG_PROTECTED_PREFIXES safety checks',
+      'Dry-run and apply Windows setup that writes mise config and updates User PATH only',
+    ],
+    impact:
+      'Repeatable, guarded lab and workstation bootstrap across Linux, macOS, and Windows from one zero-dependency Go binary.',
+    technologies: {
+      Language: ['Go (zero external dependencies)', 'Bash', 'PowerShell'],
+      Tooling: ['mise', 'labctl', 'iximiuz Labs'],
+      Profiles: ['kubectl', 'Helm', 'k9s', 'Terraform', 'OpenTofu', 'ripgrep', 'jq', 'yq'],
+      Verification: ['go test -race', 'go vet', 'shellcheck', 'Cross-OS builds'],
+    },
+  },
   pipelinehealer: {
     slug: 'pipelinehealer',
     longDescription: `PipelineHealer handles failed GitHub Actions and Jenkins runs.

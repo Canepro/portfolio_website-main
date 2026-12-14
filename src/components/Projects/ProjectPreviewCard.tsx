@@ -4,12 +4,18 @@ import { safeExternalHref } from '@/lib/url';
 import type { Project } from '@/types/project';
 import { cn } from '@/lib/utils';
 
-export function WorkflowFigure({ label = 'Engineering workflow' }: { label?: string }) {
+export function WorkflowFigure({
+  label = 'Engineering workflow',
+  steps = ['Read the source', 'Gather evidence', 'Verify the outcome'],
+}: {
+  label?: string;
+  steps?: [string, string, string];
+}) {
   return (
     <div className="grid min-h-52 content-center gap-5 bg-[color:var(--color-bg-secondary)] p-6 md:p-10">
       <p className="font-mono text-xs text-[color:var(--color-text-secondary)]">{label}</p>
       <ol className="grid gap-3 text-lg md:grid-cols-3 md:gap-6">
-        {['Read the source', 'Gather evidence', 'Verify the outcome'].map((step, i) => (
+        {steps.map((step, i) => (
           <li key={step} className="border-t border-[color:var(--color-border)] pt-4">
             <span className="mb-2 block font-mono text-xs text-[color:var(--color-accent)]">
               0{i + 1}
@@ -143,7 +149,16 @@ export default function ProjectPreviewCard({
           ) : (
             <WorkflowFigure
               label={
-                project.slug === 'codex-skills' ? 'codex-skills / procedure library' : project.title
+                project.slug === 'codex-skills'
+                  ? 'agent-skills / procedure library'
+                  : project.slug === 'labrig'
+                    ? 'labrig / single-binary Go CLI'
+                    : project.title
+              }
+              steps={
+                project.slug === 'labrig'
+                  ? ['Launch lab VM', 'Auto-equip via mise', 'Enforce slot guardrails']
+                  : undefined
               }
             />
           )}

@@ -181,13 +181,14 @@ export default function HomePage() {
           </article>
         </div>
 
-        {/* Flagship 3: Portable agent workflows */}
-        <article className="mt-12 grid gap-6 border-t border-[color:var(--color-border)] pt-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:items-center md:gap-10">
-          <div>
+        {/* Flagships 3 & 4: Portable agent workflows (agent-skills) and labrig */}
+        <div className="mt-12 grid gap-8 border-t border-[color:var(--color-border)] pt-10 md:grid-cols-2 md:gap-10">
+          {/* Portable agent workflows */}
+          <article className="flex flex-col">
             <p className="font-mono text-xs text-[color:var(--color-text-secondary)]">
-              Active public repo, reliability practice
+              agent-skills · reliability practice
             </p>
-            <h3 className="mt-2 text-2xl font-medium tracking-tight text-[color:var(--color-text-primary)]">
+            <h3 className="mt-2 text-xl font-medium tracking-tight text-[color:var(--color-text-primary)]">
               <Link
                 href="/projects/codex-skills"
                 className="transition-colors hover:underline underline-offset-4"
@@ -195,11 +196,34 @@ export default function HomePage() {
                 Portable agent workflows
               </Link>
             </h3>
-            <p className="mt-3 max-w-lg text-sm leading-6 text-[color:var(--color-text-secondary)] md:text-base md:leading-7">
+            <p className="mt-2 text-sm leading-6 text-[color:var(--color-text-secondary)]">
               Reliability engineering applied to coding agents: investigate from source, enforce
-              explicit permission boundaries, verify delivery hashes across machines, and test rules
-              against scripted scenarios.
+              explicit permission boundaries, check installed drift, and test rules against scripted
+              scenarios.
             </p>
+            <div className="mt-5 flex-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-bg-secondary)] p-4 font-mono text-xs leading-6 sm:p-5">
+              <p className="text-[color:var(--color-text-primary)]">
+                agent-skills / scenario verification record
+              </p>
+              <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-5 gap-y-1.5 border-t border-[color:var(--color-border)] pt-3">
+                <dt className="text-[color:var(--color-text-secondary)]">Baseline</dt>
+                <dd className="text-[color:var(--color-text-primary)]">
+                  22 scripted scenarios (2 Oct 2026)
+                </dd>
+                <dt className="text-[color:var(--color-text-secondary)]">First pass</dt>
+                <dd className="text-[color:var(--color-text-primary)]">
+                  19 passed, 3 single-sentence misses isolated
+                </dd>
+                <dt className="text-[color:var(--color-text-secondary)]">Controls</dt>
+                <dd className="text-[color:var(--color-text-primary)]">
+                  4 of 4 held (unapproved work stayed read-only)
+                </dd>
+                <dt className="text-[color:var(--color-text-secondary)]">Suite</dt>
+                <dd className="text-[color:var(--color-text-primary)]">
+                  63 scenarios, package hashes checked across hosts
+                </dd>
+              </dl>
+            </div>
             <div className="mt-4 flex flex-wrap gap-5 text-sm">
               <Link
                 href="/projects/codex-skills"
@@ -208,7 +232,66 @@ export default function HomePage() {
                 Read case study
               </Link>
               <a
-                href="https://github.com/Canepro/codex-skills"
+                href="https://github.com/Canepro/agent-skills"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[color:var(--color-text-secondary)] underline underline-offset-4 hover:text-[color:var(--color-text-primary)]"
+              >
+                GitHub source
+              </a>
+            </div>
+          </article>
+
+          {/* labrig */}
+          <article className="flex flex-col">
+            <p className="font-mono text-xs text-[color:var(--color-text-secondary)]">
+              labrig · single-binary Go CLI
+            </p>
+            <h3 className="mt-2 text-xl font-medium tracking-tight text-[color:var(--color-text-primary)]">
+              <Link
+                href="/projects/labrig"
+                className="transition-colors hover:underline underline-offset-4"
+              >
+                labrig
+              </Link>
+            </h3>
+            <p className="mt-2 text-sm leading-6 text-[color:var(--color-text-secondary)]">
+              Zero-dependency Go CLI for launching and equipping iximiuz Labs VMs and no-admin dev
+              setups across Linux, macOS, and Windows with user-space mise profiles and slot
+              guardrails.
+            </p>
+            <div className="mt-5 flex-1 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-bg-secondary)] p-4 font-mono text-xs leading-6 sm:p-5">
+              <p className="text-[color:var(--color-text-primary)]">
+                labrig / lab VM &amp; workstation bootstrap
+              </p>
+              <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-5 gap-y-1.5 border-t border-[color:var(--color-border)] pt-3">
+                <dt className="text-[color:var(--color-text-secondary)]">Launch</dt>
+                <dd className="text-[color:var(--color-text-primary)]">
+                  labrig up k3s --with iac (auto-equips via SSH)
+                </dd>
+                <dt className="text-[color:var(--color-text-secondary)]">Profiles</dt>
+                <dd className="text-[color:var(--color-text-primary)]">
+                  core · k8s · dev · iac · full (no sudo, mise)
+                </dd>
+                <dt className="text-[color:var(--color-text-secondary)]">Guardrails</dt>
+                <dd className="text-[color:var(--color-text-primary)]">
+                  LABRIG_MAX_SLOTS &amp; protected session prefixes
+                </dd>
+                <dt className="text-[color:var(--color-text-secondary)]">Runtime</dt>
+                <dd className="text-[color:var(--color-text-primary)]">
+                  Zero external Go deps · embedded bootstrap.sh
+                </dd>
+              </dl>
+            </div>
+            <div className="mt-4 flex flex-wrap gap-5 text-sm">
+              <Link
+                href="/projects/labrig"
+                className="font-medium text-[color:var(--color-text-primary)] underline decoration-[color:var(--color-accent)] underline-offset-4"
+              >
+                Read case study
+              </Link>
+              <a
+                href="https://github.com/Canepro/labrig"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-[color:var(--color-text-secondary)] underline underline-offset-4 hover:text-[color:var(--color-text-primary)]"
@@ -222,32 +305,25 @@ export default function HomePage() {
                 All case studies
               </Link>
             </div>
-          </div>
+          </article>
+        </div>
 
-          <div className="rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-bg-secondary)] p-5 font-mono text-xs leading-6 sm:p-6">
-            <p className="text-[color:var(--color-text-primary)]">
-              codex-skills / scenario verification record
-            </p>
-            <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 border-t border-[color:var(--color-border)] pt-4">
-              <dt className="text-[color:var(--color-text-secondary)]">Baseline run</dt>
-              <dd className="text-[color:var(--color-text-primary)]">
-                22 scripted scenarios (2 Oct 2026)
-              </dd>
-              <dt className="text-[color:var(--color-text-secondary)]">First pass</dt>
-              <dd className="text-[color:var(--color-text-primary)]">
-                19 passed, 3 single-sentence misses isolated
-              </dd>
-              <dt className="text-[color:var(--color-text-secondary)]">Control cases</dt>
-              <dd className="text-[color:var(--color-text-primary)]">
-                4 of 4 held (unapproved work stayed read-only)
-              </dd>
-              <dt className="text-[color:var(--color-text-secondary)]">Current suite</dt>
-              <dd className="text-[color:var(--color-text-primary)]">
-                63 scenarios, package hashes verified across hosts
-              </dd>
-            </dl>
+        {/* Employer-neutral architecture pattern note (no private repo, product, or employer names) */}
+        <div className="mt-10 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-bg-secondary)]/60 px-5 py-4 sm:px-6">
+          <div className="flex flex-col gap-1.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+            <h3 className="text-sm font-medium text-[color:var(--color-text-primary)]">
+              Agent orchestration and support triage patterns
+            </h3>
+            <span className="font-mono text-xs text-[color:var(--color-text-secondary)]">
+              Architecture practice
+            </span>
           </div>
-        </article>
+          <p className="mt-2 max-w-4xl text-sm leading-6 text-[color:var(--color-text-secondary)]">
+            Beyond public repositories, I also design shared agent runtimes and support triage flows
+            built around guarded tool use, read-only diagnostics, explicit human approval gates, and
+            verifiable audit trails.
+          </p>
+        </div>
       </section>
 
       {/* Core capabilities — collapsed into 4 proof-backed cards + tool expander */}

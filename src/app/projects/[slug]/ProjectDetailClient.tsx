@@ -86,7 +86,16 @@ export default function ProjectDetailClient({ project, slug }: { project: Projec
         ) : (
           <WorkflowFigure
             label={
-              project.slug === 'codex-skills' ? 'codex-skills / procedure library' : project.title
+              project.slug === 'codex-skills'
+                ? 'agent-skills / procedure library'
+                : project.slug === 'labrig'
+                  ? 'labrig / single-binary Go CLI'
+                  : project.title
+            }
+            steps={
+              project.slug === 'labrig'
+                ? ['Launch lab VM', 'Auto-equip via mise', 'Enforce slot guardrails']
+                : undefined
             }
           />
         )}

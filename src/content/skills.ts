@@ -42,16 +42,19 @@ export const skillGroups: SkillGroup[] = [
     description: 'Repeatable infrastructure with clean boundaries between ops and apps.',
     skills: [
       { name: 'Terraform' },
+      { name: 'OpenTofu' },
       { name: 'Terraform automation schedules' },
       { name: 'OCI (OKE)' },
       { name: 'AWS' },
       { name: 'Azure' },
       { name: 'Networking basics' },
       { name: 'Secrets / config' },
+      { name: 'mise / lab VM bootstrap' },
     ],
     evidence: [
       { label: 'GitOps Control Plane', href: '/projects/hybrid-cloud-gitops-control-plane' },
       { label: 'Terraform on OKE', href: '/projects/central-observability-hub-stack' },
+      { label: 'labrig', href: '/projects/labrig' },
     ],
   },
   {
@@ -63,6 +66,7 @@ export const skillGroups: SkillGroup[] = [
       { name: 'GitHub Actions' },
       { name: 'Azure Pipelines' },
       { name: 'Docker' },
+      { name: 'Go CLIs' },
       { name: 'Argo CD / GitOps' },
       { name: 'Static analysis + security gates' },
     ],

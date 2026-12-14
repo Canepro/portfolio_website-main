@@ -8,7 +8,7 @@ export const projects: Project[] = [
       'A public library of engineering procedures for coding agents: investigate from source, keep permissions explicit, and verify the result.',
     longDescription: `Coding agents need more than a task description when they operate on unfamiliar systems. They need the right investigation procedure, an explicit permission boundary, and a way to check their work.
 
-I built codex-skills as a portable library of those procedures. The public source covers Kubernetes, GitOps, observability, CI investigation, and verification.
+I built agent-skills (formerly codex-skills) as a portable library of those procedures. The public source covers Kubernetes, GitOps, observability, CI investigation, and verification.
 
 ## Design decisions
 
@@ -21,16 +21,47 @@ I built codex-skills as a portable library of those procedures. The public sourc
 
 The repository includes the procedures, installation scripts, and drift checks. These are inspectable source artifacts; they are not a claim that every workflow has been measured across every agent or deployment.
 
-[Read the source and installation instructions](https://github.com/Canepro/codex-skills).`,
+[Read the source and installation instructions](https://github.com/Canepro/agent-skills).`,
     image: '',
     tags: ['Agent workflows', 'Verification', 'Kubernetes', 'GitOps', 'CI', 'Automation'],
     category: 'DevOps',
     featured: true,
-    source: 'https://github.com/Canepro/codex-skills',
+    source: 'https://github.com/Canepro/agent-skills',
     evidenceCaption:
       'Workflow illustration. The procedures and installation checks are available in the public repository.',
-    year: 'Updated Sep 2026',
+    year: 'Updated Dec 2026',
     id: 10,
+  },
+  {
+    title: 'labrig',
+    slug: 'labrig',
+    description:
+      'Single-binary Go CLI for launching and equipping iximiuz Labs playgrounds and no-admin dev setups across Linux, macOS, and Windows.',
+    longDescription: `Fresh lab VMs and locked-down workstations rarely ship with the CLI stack you need for debugging, Kubernetes, or Terraform work. Re-installing tools by hand slows down every repro and risks colliding with automated lab sessions.
+
+I built labrig as a zero-dependency Go binary that wraps labctl, installs composable tool profiles in user space through mise, and enforces slot and protected-prefix guardrails.
+
+## Design decisions
+
+- Single static Go binary with zero external Go dependencies and embedded bootstrap scripts and shell aliases.
+- Composable user-space mise profiles (core, k8s, dev, iac, full) that skip binaries already on PATH and require no sudo.
+- Slot limits (LABRIG_MAX_SLOTS) and protected prefixes (LABRIG_PROTECTED_PREFIXES) so interactive playgrounds never crowd out or delete automated sessions.
+- Embedded one-line bootstrap.sh for stock browser VMs and a dry-run/apply Windows setup that updates User PATH only.
+
+## Evidence and limits
+
+The public repository includes the Go CLI, embedded bootstrap script, cross-OS build checks (linux, darwin, windows), race-enabled unit tests, and shellcheck validation.
+
+[Read the source and installation instructions](https://github.com/Canepro/labrig).`,
+    image: '',
+    tags: ['Go', 'CLI', 'mise', 'Linux', 'Kubernetes', 'Terraform', 'Automation'],
+    category: 'DevOps',
+    featured: true,
+    source: 'https://github.com/Canepro/labrig',
+    evidenceCaption:
+      'CLI workflow overview. Source, embedded bootstrap script, and cross-OS checks are in the public repository.',
+    year: 'Updated Dec 2026',
+    id: 11,
   },
   {
     title: 'PipelineHealer',
