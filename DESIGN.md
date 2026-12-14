@@ -8,26 +8,28 @@ fonts:
 colors:
   dark:
     {
-      canvas: '#0F1115',
-      surface: '#151A22',
-      ink: '#FFFFFF',
-      secondaryInk: '#DCDDDE',
-      primary: '#0EA5E9',
-      onPrimary: '#0F1115',
-      input: '#687180',
-      placeholder: '#9AA1AC',
-      error: '#F87171',
+      canvas: '#0E0E0D',
+      surface: '#161615',
+      ink: '#F4F2ED',
+      secondaryInk: '#A39F96',
+      primary: '#F4F2ED',
+      onPrimary: '#0E0E0D',
+      accent: '#D6B98C',
+      input: '#6F6D66',
+      placeholder: '#9E9B93',
+      error: '#F57575',
     }
   light:
     {
-      canvas: '#FAF9F6',
-      surface: '#F0EFEB',
-      ink: '#0F1624',
-      secondaryInk: '#4A4F59',
-      primary: '#0369A1',
-      onPrimary: '#FAF9F6',
-      input: '#7C818A',
-      placeholder: '#6B7079',
+      canvas: '#F7F6F2',
+      surface: '#ECEAE4',
+      ink: '#151514',
+      secondaryInk: '#595752',
+      primary: '#151514',
+      onPrimary: '#F7F6F2',
+      accent: '#7F5528',
+      input: '#7E7C75',
+      placeholder: '#6F6D66',
       error: '#B91C1C',
     }
 rounded: { sm: 4, md: 6, lg: 8, xl: 12, 2xl: 16 }

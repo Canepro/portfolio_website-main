@@ -81,7 +81,7 @@ The repository includes the procedures, installation scripts, and drift checks. 
     image: '/images/signalforge-home-real.png',
     tags: ['Python', 'React', 'TypeScript', 'Observability', 'OpenTelemetry', 'LLM'],
     category: 'DevOps',
-    featured: true,
+    featured: false,
     source: 'https://github.com/Canepro/signalforge',
     id: 9,
   },
@@ -154,7 +154,7 @@ The hosted Grafana deployment has been retired. The repository and screenshots d
       'ArgoCD',
     ],
     category: 'Cloud',
-    featured: false,
+    featured: true,
     source: 'https://github.com/Canepro/central-observability-hub-stack',
     deployment: {
       status: 'retired',
@@ -301,12 +301,6 @@ export interface Certification {
 
 export const certifications: Certification[] = [
   {
-    name: 'ITIL 4 Foundation',
-    issuer: 'PeopleCert',
-    date: '',
-    link: 'https://www.linkedin.com/in/vincent-mogah/details/certifications/',
-  },
-  {
     name: 'Microsoft Certified: DevOps Engineer Expert',
     issuer: 'Microsoft',
     date: '17 Aug 2023',
@@ -316,6 +310,12 @@ export const certifications: Certification[] = [
     name: 'Microsoft Certified: Security, Compliance, and Identity Fundamentals',
     issuer: 'Microsoft',
     date: '19 Feb 2026',
+    link: 'https://www.linkedin.com/in/vincent-mogah/details/certifications/',
+  },
+  {
+    name: 'Microsoft Certified: Azure Administrator Associate',
+    issuer: 'Microsoft',
+    date: '27 Jan 2022',
     link: 'https://www.linkedin.com/in/vincent-mogah/details/certifications/',
   },
   {
@@ -331,9 +331,9 @@ export const certifications: Certification[] = [
     link: 'https://www.linkedin.com/in/vincent-mogah/details/certifications/',
   },
   {
-    name: 'Microsoft Certified: Azure Administrator Associate',
+    name: 'MS-100: Microsoft 365 Identity and Services',
     issuer: 'Microsoft',
-    date: '27 Jan 2022',
+    date: '2019',
     link: 'https://www.linkedin.com/in/vincent-mogah/details/certifications/',
   },
   {
@@ -343,9 +343,9 @@ export const certifications: Certification[] = [
     link: 'https://www.linkedin.com/in/vincent-mogah/details/certifications/',
   },
   {
-    name: 'MS-100: Microsoft 365 Identity and Services',
-    issuer: 'Microsoft',
-    date: '2019',
+    name: 'ITIL 4 Foundation',
+    issuer: 'PeopleCert',
+    date: '',
     link: 'https://www.linkedin.com/in/vincent-mogah/details/certifications/',
   },
 ];

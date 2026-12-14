@@ -38,29 +38,29 @@ export const metadata: Metadata = {
     template: `%s | ${profile.name}`,
   },
   description:
-    'Vincent Mogah builds agent workflows, CI remediation tools, and infrastructure diagnostics. Public source, case studies, and technical writing.',
+    'Site reliability and platform engineer in Glasgow, UK. Guarded CI remediation, Kubernetes observability and GitOps, and verified agent workflows.',
   openGraph: {
     type: 'website',
     locale: 'en_GB',
     siteName: profile.name,
-    title: profile.name,
+    title: `${profile.name} | Site reliability and platform engineer.`,
     description:
-      'Agent workflows and platform reliability: public source, case studies, and technical writing.',
+      'I build automation that diagnoses failures, fixes what is safe, and leaves evidence for the rest.',
     images: [
       {
-        url: '/images/editorial-portfolio.png',
-        width: 1243,
-        height: 795,
-        alt: 'Portfolio homepage',
+        url: '/images/hero-architectural-relief.webp',
+        width: 1152,
+        height: 864,
+        alt: 'Vincent Mogah portfolio',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: profile.name,
+    title: `${profile.name} | Site reliability and platform engineer.`,
     description:
-      'Agent workflows and platform reliability: public source, case studies, and technical writing.',
-    images: ['/images/editorial-portfolio.png'],
+      'I build automation that diagnoses failures, fixes what is safe, and leaves evidence for the rest.',
+    images: ['/images/hero-architectural-relief.webp'],
   },
 };
 

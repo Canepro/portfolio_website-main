@@ -9,14 +9,8 @@
     } catch (e) {
       theme = null;
     }
-    // If the user hasn't chosen, respect system preference.
-    var prefersDark = false;
-    try {
-      prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    } catch (e) {
-      prefersDark = false;
-    }
-    var isDark = theme ? theme === 'dark' : prefersDark;
+    // Dark-first by default; only switch to light when the reader explicitly chose light.
+    var isDark = theme !== 'light';
     var root = document.documentElement;
     if (isDark) {
       root.classList.add('dark');

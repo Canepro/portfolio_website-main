@@ -21,9 +21,11 @@ export default function Header() {
   const barRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLButtonElement>(null);
+
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
+
   useEffect(() => {
     const media = window.matchMedia('(min-width: 768px)');
     const closeOnDesktop = () => {
@@ -32,6 +34,7 @@ export default function Header() {
     media.addEventListener('change', closeOnDesktop);
     return () => media.removeEventListener('change', closeOnDesktop);
   }, []);
+
   useEffect(() => {
     if (!open || !panelRef.current) return;
     const panel = panelRef.current;
@@ -84,6 +87,7 @@ export default function Header() {
       opener?.focus();
     };
   }, [open]);
+
   const links = (mobile = false) =>
     nav.map(item => {
       const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -96,39 +100,57 @@ export default function Header() {
           className={cn(
             mobile
               ? 'border-b border-[color:var(--color-border)] py-5 text-2xl'
-              : 'px-2 py-3 text-sm',
+              : 'px-1 py-2 text-sm transition-colors',
             active
-              ? 'text-[color:var(--color-text-primary)] underline decoration-[color:var(--color-accent)] underline-offset-8'
-              : 'text-[color:var(--color-text-secondary)] hover:underline underline-offset-8'
+              ? 'font-medium text-[color:var(--color-text-primary)]'
+              : 'text-[color:var(--color-text-secondary)] hover:text-[color:var(--color-text-primary)]'
           )}
         >
           {item.label}
         </Link>
       );
     });
+
   return (
-    <header className="sticky top-0 z-50 border-b border-[color:var(--color-border)] bg-[color:var(--color-bg-primary)]">
+    <header className="sticky top-0 z-50 border-b border-[color:var(--color-border)] bg-[color:var(--color-bg-primary)]/95 backdrop-blur-sm">
       <div
         ref={barRef}
-        className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6 md:px-10"
+        className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-3 px-5 sm:px-6 md:px-10"
       >
-        <Link href="/" className="text-base font-medium tracking-tight">
+        <Link
+          href="/"
+          className="text-[15px] font-medium tracking-tight text-[color:var(--color-text-primary)]"
+        >
           {profile.name}
         </Link>
-        <div className="flex items-center gap-1 sm:gap-4">
-          <nav className="hidden gap-5 md:flex" aria-label="Primary">
+
+        <div className="flex items-center gap-3 sm:gap-6">
+          <nav className="hidden items-center gap-6 md:flex" aria-label="Primary">
             {links()}
+            <a
+              href="/cv/Vincent-Mogah-CV.pdf"
+              download
+              className="px-1 py-2 text-sm text-[color:var(--color-text-secondary)] transition-colors hover:text-[color:var(--color-text-primary)]"
+            >
+              Download CV
+            </a>
           </nav>
-          <Button asChild variant="outline" size="sm" className="shrink-0">
-            <a href="mailto:vincentmogah@outlook.com">Email Vincent</a>
-          </Button>
-          <SimpleThemeToggle />
+
+          <a
+            href={`mailto:${profile.email}`}
+            className="shrink-0 px-1 py-2 text-sm text-[color:var(--color-text-secondary)] transition-colors hover:text-[color:var(--color-text-primary)]"
+          >
+            Email Vincent
+          </a>
+
+          <SimpleThemeToggle className="h-8 w-8 rounded-md border-transparent bg-transparent text-[color:var(--color-text-secondary)] hover:bg-[color:var(--color-bg-secondary)] hover:text-[color:var(--color-text-primary)]" />
+
           <Button
             ref={openerRef}
             type="button"
             variant="ghost"
             size="icon"
-            className="hover:bg-[color:var(--color-bg-secondary)] md:hidden"
+            className="h-8 w-8 rounded-md hover:bg-[color:var(--color-bg-secondary)] md:hidden"
             aria-label="Open menu"
             aria-controls="mobile-menu"
             aria-expanded={open}
@@ -138,9 +160,10 @@ export default function Header() {
           </Button>
         </div>
       </div>
+
       {open ? (
         <div className="fixed inset-0 z-50 md:hidden">
-          <div className="absolute inset-0 bg-black/60" onClick={() => setOpen(false)} />
+          <div className="absolute inset-0 bg-black/70" onClick={() => setOpen(false)} />
           <div
             ref={panelRef}
             id="mobile-menu"
@@ -166,6 +189,14 @@ export default function Header() {
             </div>
             <nav aria-label="Mobile" className="mt-7 flex flex-col">
               {links(true)}
+              <a
+                href="/cv/Vincent-Mogah-CV.pdf"
+                download
+                onClick={() => setOpen(false)}
+                className="border-b border-[color:var(--color-border)] py-5 text-2xl text-[color:var(--color-text-secondary)]"
+              >
+                Download CV
+              </a>
             </nav>
             <Link
               href="/systems"
@@ -175,7 +206,7 @@ export default function Header() {
               Platform archive
             </Link>
             <p className="mt-auto text-sm text-[color:var(--color-text-secondary)]">
-              Agent workflows and platform reliability.
+              Site reliability and guarded automation.
             </p>
           </div>
         </div>
