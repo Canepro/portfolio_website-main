@@ -1,0 +1,48 @@
+Agent Core  /  Admin console
+Public test fixture at cecd3ba
+https://github.com/Canepro/agent-core/blob/cecd3ba1c07aee7556ebb3e89ef9533f617a42bd/tools/cli/agents.test.ts#L177-L213
+
+These three terminal views come from an isolated test with sample accounts.
+The test calls its local target "real". The console reports whether a token
+is set and never displays its value.
+
+real | remote | ledger | Last read 23:00:58
+OK  4 agents on real
+/ Find an agent by ID, owner or state
+c Create  s Set  d Remove
+  Owner  Agent and state   ·   All (4, 0 active)   ·   2 of 4
+  admin  peer: Configured.
+> admin  twin: Configured.
+  file   filed: Configured. This agent is managed in the registry file.
+  page   paged: Managed on the Agents page. Its owner turns it on or off there.
+↑↓  a Active only  / Find  Enter Open  r Refresh  ? Help  q Quit
+
+real | remote | ledger | Last read 23:00:59
+Agent details   twin
+OK  twin: Configured.
+Target: real
+Owner: admin
+Revision: 1
+Token: set
+Bot user: bot-twin
+Rooms: 1 (only these rooms) and direct messages
+Who may ask: all eligible users
+Model: openrouter/example/model~v2
+Tools: docs_search
+Skills: ldap-lookup, ldap-unlock
+↑↓ Scroll  c Create  s Set  d Remove  Esc Back  r Refresh  ? Help  q Quit
+
+real | remote | ledger | Last read 23:01:00
+Agent details   twin
+OK  twin: Configured.
+Target: real
+Owner: admin
+Revision: 2
+Token: set
+Bot user: bot-twin
+Rooms: 1 (only these rooms) and direct messages
+Who may ask: all eligible users
+Model: openrouter/example/model~v2
+Tools: docs_search
+Skills: ldap-unlock
+↑↓ Scroll  c Create  s Set  d Remove  Esc Back  r Refresh  ? Help  q Quit

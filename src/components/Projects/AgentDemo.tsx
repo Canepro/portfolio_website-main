@@ -81,6 +81,13 @@ export function AgentDemo() {
           </p>
           <p role="status" className="mt-1 text-sm sm:text-base lg:text-lg">
             {hint}
+            {step === 'reply' && (
+              <span className="sr-only">
+                {agents.map(
+                  ({ handle }) => ` ${handle} ${access[handle] ? 'answered' : 'has no access'}.`
+                )}
+              </span>
+            )}
           </p>
         </div>
         <Button
@@ -142,14 +149,12 @@ export function AgentDemo() {
               <p className="mt-3 text-base lg:mt-5 lg:text-lg">
                 {step === 'setup' ? agent.task : agent.question}
               </p>
-              <div role="status">
-                {step === 'reply' && (
-                  <p className="mt-2 max-w-[48ch] leading-relaxed text-muted-foreground lg:text-lg">
-                    <span className="sr-only">{handle} </span>
-                    {enabled ? agent.answer : agent.blocked}
-                  </p>
-                )}
-              </div>
+              {step === 'reply' && (
+                <p className="mt-2 max-w-[48ch] leading-relaxed text-muted-foreground lg:text-lg">
+                  <span className="sr-only">{handle} </span>
+                  {enabled ? agent.answer : agent.blocked}
+                </p>
+              )}
               {step === 'reply' && enabled && (
                 <a
                   href={agent.href}

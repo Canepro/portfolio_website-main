@@ -27,7 +27,7 @@ guide links. Switch off GitHub access. Only Releases should lose its answer
 and source. Restore it and repeat for Docs. Start over and turn off a tool
 before creating the assistants. Check for the same result.
 
-Follow the lab recording link. Check that the silent recording waits for
+Follow the lab replay link. Check that the silent replay waits for
 play, shows both console and thread tests, and can pause and seek. Read the
 transcript. Repeat the demo on the case study and check that the simulation
 sends nothing to a workspace. Search Work for `agent-core` and follow the

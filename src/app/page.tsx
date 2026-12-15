@@ -88,7 +88,7 @@ function SelectedWork() {
         </div>
         <AgentDemo />
         <Link href="/projects/agent-core#lab" className="index-link mt-4 min-h-11">
-          Watch the lab recording <ArrowUpRight aria-hidden="true" size={17} />
+          Watch the lab replay <ArrowUpRight aria-hidden="true" size={17} />
         </Link>
       </article>
       <article className="border-t border-border py-10 lg:py-14">
