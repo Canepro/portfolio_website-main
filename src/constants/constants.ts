@@ -5,30 +5,62 @@ export const projects: Project[] = [
     title: 'Agent Core',
     slug: 'agent-core',
     description:
-      'A chat service for AI agents. Each agent has its own account, rooms, tools, model and daily spending limit.',
-    longDescription: `I wanted two agents in the same chat room to be able to do different jobs. An agent that answers questions might only need to read documentation. Another might need to write a report and share it with the team.
+      'Create and manage specialist AI assistants in Rocket.Chat with separate accounts, rooms, tools, models and spending limits.',
+    longDescription: `I wanted a team to be able to ask about a release or look up a feature without leaving Rocket.Chat. With Agent Core, an admin can [create an assistant in chat](https://github.com/Canepro/agent-core/blob/main/docs/using.md#creating-changing-and-removing-an-admin-agent), give it instructions and choose who can use it.
 
-## Who can share a file?
+In the example above, Releases reads GitHub releases and Docs searches the Rocket.Chat guide. Try turning off access before you create either assistant. Then ask the same question again.
 
-When working files are enabled, an agent can prepare a draft in its thread folder. Saving a new file to the shared room folder asks for approval by default.
+## How I keep assistants separate
 
-In the example above, **Approve once** lets the agent save this copy of the report. **Deny** leaves the draft in the thread. The full [approval card](https://github.com/Canepro/agent-core/blob/main/docs/using.md#what-pauses-for-an-approval-card) also offers longer permissions. Deleting a file always needs a separate approval.
+Both assistants can work in the same thread. Each one answers its own mentions and keeps its own conversation history in PostgreSQL. The [Node.js engine](https://github.com/Canepro/agent-core/blob/main/docs/how-it-works.md) checks the room, the person asking and the assistant’s budget before it runs.
 
-## Where I check permissions
-
-I split the [chat relay and the engine](https://github.com/Canepro/agent-core/blob/main/docs/how-it-works.md). The relay forwards commands and button clicks. The Node.js engine checks what the agent can do and whether the approval matches the requested action. PostgreSQL stores conversation history and approval records.
+I can change the model or instructions for one assistant while the other keeps answering questions. The engine checks the new configuration and rebuilds only the Mastra agent that changed.
 
 ## What I tested
 
-The [main test run](https://github.com/Canepro/agent-core/actions/runs/49643792967) passed 2,759 tests. I ran the cases that need a different setup separately. All [28 additional tests](https://github.com/Canepro/agent-core/actions/runs/49643719615) passed, including the browser and Docker checks.`,
+I ran two checks on separate branches. The [first run](https://github.com/Canepro/agent-core/actions/runs/49643792967) passed 2,759 tests. All [28 additional tests](https://github.com/Canepro/agent-core/actions/runs/49643719615) passed, including the browser and Docker checks.`,
     image: '',
-    tags: ['TypeScript', 'Node.js', 'PostgreSQL', 'Mastra', 'AI agents'],
+    tags: ['Rocket.Chat', 'TypeScript', 'Node.js', 'PostgreSQL', 'Mastra', 'AI agents'],
     category: 'Backend',
     featured: true,
     source: 'https://github.com/Canepro/agent-core',
-    evidenceCaption: 'An illustration of a file approval. No files are sent or saved.',
+    evidenceCaption:
+      'The demo uses scripted replies and public sources. It sends nothing to a workspace.',
     year: '2026',
     id: 12,
+  },
+  {
+    title: 'PipelineHealer',
+    slug: 'pipelinehealer',
+    description:
+      'Diagnoses failed GitHub Actions and Jenkins runs. Opens a fix PR when the path is safe; otherwise files a reviewable issue.',
+    longDescription: `OSS-first remediation platform for software-delivery pipelines.
+
+- Ingests failed runs from GitHub Actions and a signed Jenkins bridge
+- Normalizes failure context into reviewable diagnostics
+- Applies controlled remediation with policy gates and audit trails
+- Supports local, container, Kubernetes, and Azure deployment paths`,
+    image: '/images/pipelinehealer-dashboard-current.png',
+    tags: [
+      'Python',
+      'FastAPI',
+      'React',
+      'GitHub Actions',
+      'Jenkins',
+      'Azure Container Apps',
+      'PostgreSQL',
+      'Automation',
+    ],
+    category: 'DevOps',
+    featured: true,
+    source: 'https://github.com/Canepro/pipelinehealer',
+    deployment: {
+      status: 'retired',
+      note: 'The hosted demo has been retired. Source and recorded screenshots remain available.',
+    },
+    evidenceCaption:
+      'Recorded PipelineHealer dashboard: run diagnostics and remediation state. This is not a live deployment.',
+    id: 7,
   },
   {
     title: 'Portable agent workflows',
@@ -91,39 +123,6 @@ The public repository includes the Go CLI, embedded bootstrap script, cross-OS b
       'CLI workflow overview. Source, embedded bootstrap script, and cross-OS checks are in the public repository.',
     year: 'Updated Dec 2026',
     id: 11,
-  },
-  {
-    title: 'PipelineHealer',
-    slug: 'pipelinehealer',
-    description:
-      'Diagnoses failed GitHub Actions and Jenkins runs. Opens a fix PR when the path is safe; otherwise files a reviewable issue.',
-    longDescription: `OSS-first remediation platform for software-delivery pipelines.
-
-- Ingests failed runs from GitHub Actions and a signed Jenkins bridge
-- Normalizes failure context into reviewable diagnostics
-- Applies controlled remediation with policy gates and audit trails
-- Supports local, container, Kubernetes, and Azure deployment paths`,
-    image: '/images/pipelinehealer-dashboard-current.png',
-    tags: [
-      'Python',
-      'FastAPI',
-      'React',
-      'GitHub Actions',
-      'Jenkins',
-      'Azure Container Apps',
-      'PostgreSQL',
-      'Automation',
-    ],
-    category: 'DevOps',
-    featured: true,
-    source: 'https://github.com/Canepro/pipelinehealer',
-    deployment: {
-      status: 'retired',
-      note: 'The hosted demo has been retired. Source and recorded screenshots remain available.',
-    },
-    evidenceCaption:
-      'Recorded PipelineHealer dashboard: run diagnostics and remediation state. This is not a live deployment.',
-    id: 7,
   },
   {
     title: 'SignalForge',

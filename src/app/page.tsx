@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { ArrowDown, ArrowRight, ArrowUpRight, MapPin } from 'lucide-react';
 import InteractiveV from '@/app/home/InteractiveV';
 import Showcase from '@/app/home/Showcase';
-import { AgentApproval } from '@/components/Projects/AgentApproval';
+import { AgentDemo } from '@/components/Projects/AgentDemo';
 import { buttonVariants } from '@/components/ui/button';
 import { certifications } from '@/constants/constants';
 import { profile } from '@/content/profile';
@@ -75,7 +75,23 @@ function SelectedWork() {
       <article className="py-10 lg:py-14">
         <div className="mb-7 grid gap-5 md:grid-cols-[42%_1fr] md:items-end md:gap-12 lg:mb-10">
           <div>
-            <ProjectTitle number="01" slug="pipelinehealer">
+            <ProjectTitle number="01" slug="agent-core">
+              Agent Core
+            </ProjectTitle>
+            <ProjectLinks slug="agent-core" repo="agent-core" />
+          </div>
+          <p className="project-summary mt-0 max-w-[60ch]">
+            I built Agent Core so admins can create specialist AI assistants inside Rocket.Chat.
+            Each assistant gets its own account, rooms, tools and daily budget. You can change one
+            while the others keep working.
+          </p>
+        </div>
+        <AgentDemo />
+      </article>
+      <article className="border-t border-border py-10 lg:py-14">
+        <div className="mb-7 grid gap-5 md:grid-cols-[42%_1fr] md:items-end md:gap-12 lg:mb-10">
+          <div>
+            <ProjectTitle number="02" slug="pipelinehealer">
               PipelineHealer
             </ProjectTitle>
             <ProjectLinks slug="pipelinehealer" repo="pipelinehealer" />
@@ -89,7 +105,7 @@ function SelectedWork() {
       </article>
       <article className="featured-work border-t border-border">
         <div>
-          <ProjectTitle number="02" slug="central-observability-hub-stack">
+          <ProjectTitle number="03" slug="central-observability-hub-stack">
             Observability &amp; GitOps on OKE
           </ProjectTitle>
           <p className="project-summary">
@@ -106,19 +122,6 @@ function SelectedWork() {
           </Link>
         </div>
         <Showcase project="OKE" />
-      </article>
-      <article className="featured-work border-t border-border">
-        <div>
-          <ProjectTitle number="03" slug="agent-core">
-            Agent Core
-          </ProjectTitle>
-          <p className="project-summary">
-            I built Agent Core to run multiple AI agents in team chat. I can choose which rooms each
-            agent can join, which tools it can use and how much it can spend.
-          </p>
-          <ProjectLinks slug="agent-core" repo="agent-core" />
-        </div>
-        <AgentApproval />
       </article>
       <div className="work-pair">
         <article className="flex flex-col">
@@ -157,7 +160,7 @@ function SelectedWork() {
               className="underline underline-offset-4 hover:text-foreground"
               href="/projects/agent-core"
             >
-              Read how approvals work in Agent Core
+              See how Agent Core keeps assistants separate
             </Link>
           </p>
         </div>

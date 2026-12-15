@@ -21,17 +21,20 @@ toggling.
 
 ## Selected work (manual)
 
-Follow the work link. Play the PipelineHealer walkthrough and pause at
+Follow the work link. Agent Core should appear first. Create the Releases
+assistant, ask about the release and open the source. Start over and turn
+off GitHub access. Ask again and check that the assistant cannot check
+the source. Try Docs with and without access. Switch assistants while an
+answer is pending and check that the old answer stays hidden. Repeat on
+the case study and check that the simulation sends nothing to a workspace.
+Search Work for `agent-core` and follow the result to that case study.
+
+Return to the homepage. Play the PipelineHealer walkthrough and pause at
 Diagnosis. Select Review with the keyboard. Check that the run ends at
 pull request #91 and replay starts at Failure. With reduced motion the
 connector should change position immediately. Switch to Dashboard, then
 between Grafana and Argo CD in the next project. Each detail should open
 the full capture in a new tab.
-
-In the Agent Core example, choose Approve once and then Deny. The result
-should change from a shared copy to a draft that stays in the thread. Check
-the same controls on the case study. The example must never send a file.
-Search Work for `agent-core` and check the result links to that case study.
 
 Return to the index and search for
 `agent-skills`. The result must lead to the portable workflows case study.
