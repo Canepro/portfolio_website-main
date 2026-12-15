@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 720" fill="none">
+  <defs>
+    <path id="inlay" d="M180 135 298 427 M324 596 536 157 Q538 151 547 148 L803 59"/>
+    <filter id="bloom" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="22"/></filter>
+    <filter id="glow" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="#ffb12c"/></filter>
+  </defs>
+  <g filter="url(#bloom)"><use href="#inlay" stroke="#ff5100" stroke-width="42"/></g>
+  <g filter="url(#glow)"><use href="#inlay" stroke="#fff4c9" stroke-width="10" stroke-linecap="round"/></g>
+</svg>
