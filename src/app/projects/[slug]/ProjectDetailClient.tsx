@@ -11,6 +11,7 @@ import { SectionCard } from '@/components/layout/SectionCard';
 import { SectionLabel } from '@/components/layout/SectionLabel';
 import { Button } from '@/components/ui/button';
 import { projectDetails } from '@/constants/projectDetails';
+import { AgentApproval } from '@/components/Projects/AgentApproval';
 import { WorkflowFigure } from '@/components/Projects/ProjectPreviewCard';
 import { proseClasses } from '@/lib/prose';
 import { safeExternalHref } from '@/lib/url';
@@ -70,7 +71,9 @@ export default function ProjectDetailClient({ project, slug }: { project: Projec
         </p>
       ) : null}
       <figure className="mt-10">
-        {heroSrc ? (
+        {slug === 'agent-core' ? (
+          <AgentApproval />
+        ) : heroSrc ? (
           <div className="relative aspect-video bg-[color:var(--color-bg-secondary)]">
             <ProjectMedia
               src={heroSrc}

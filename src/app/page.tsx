@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import { ArrowDown, ArrowRight, ArrowUpRight, MapPin } from 'lucide-react';
 import InteractiveV from '@/app/home/InteractiveV';
 import Showcase from '@/app/home/Showcase';
+import { AgentApproval } from '@/components/Projects/AgentApproval';
 import { buttonVariants } from '@/components/ui/button';
 import { certifications } from '@/constants/constants';
 import { profile } from '@/content/profile';
@@ -106,9 +107,22 @@ function SelectedWork() {
         </div>
         <Showcase project="OKE" />
       </article>
+      <article className="featured-work border-t border-border">
+        <div>
+          <ProjectTitle number="03" slug="agent-core">
+            Agent Core
+          </ProjectTitle>
+          <p className="project-summary">
+            I built Agent Core to run multiple AI agents in team chat. I can choose which rooms each
+            agent can join, which tools it can use and how much it can spend.
+          </p>
+          <ProjectLinks slug="agent-core" repo="agent-core" />
+        </div>
+        <AgentApproval />
+      </article>
       <div className="work-pair">
         <article className="flex flex-col">
-          <ProjectTitle number="03" slug="codex-skills">
+          <ProjectTitle number="04" slug="codex-skills">
             agent-skills
           </ProjectTitle>
           <p className="project-summary mb-6">
@@ -119,7 +133,7 @@ function SelectedWork() {
           <ProjectLinks slug="codex-skills" repo="agent-skills" />
         </article>
         <article className="flex flex-col">
-          <ProjectTitle number="04" slug="labrig">
+          <ProjectTitle number="05" slug="labrig">
             labrig
           </ProjectTitle>
           <p className="project-summary mb-6">
@@ -138,7 +152,13 @@ function SelectedWork() {
           </h3>
           <p className="mt-2 max-w-3xl leading-relaxed text-muted-foreground">
             I design agents that start triage with read-only checks. A person approves changes, and
-            the agent records which tools it used and what it verified.
+            the agent records which tools it used and what it verified.{' '}
+            <Link
+              className="underline underline-offset-4 hover:text-foreground"
+              href="/projects/agent-core"
+            >
+              Read how approvals work in Agent Core
+            </Link>
           </p>
         </div>
       </aside>

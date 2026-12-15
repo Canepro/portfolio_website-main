@@ -2,6 +2,35 @@ import type { Project } from '../types/project';
 
 export const projects: Project[] = [
   {
+    title: 'Agent Core',
+    slug: 'agent-core',
+    description:
+      'A chat service for AI agents. Each agent has its own account, rooms, tools, model and daily spending limit.',
+    longDescription: `I wanted two agents in the same chat room to be able to do different jobs. An agent that answers questions might only need to read documentation. Another might need to write a report and share it with the team.
+
+## Who can share a file?
+
+When working files are enabled, an agent can prepare a draft in its thread folder. Saving a new file to the shared room folder asks for approval by default.
+
+In the example above, **Approve once** lets the agent save this copy of the report. **Deny** leaves the draft in the thread. The full [approval card](https://github.com/Canepro/agent-core/blob/main/docs/using.md#what-pauses-for-an-approval-card) also offers longer permissions. Deleting a file always needs a separate approval.
+
+## Where I check permissions
+
+I split the [chat relay and the engine](https://github.com/Canepro/agent-core/blob/main/docs/how-it-works.md). The relay forwards commands and button clicks. The Node.js engine checks what the agent can do and whether the approval matches the requested action. PostgreSQL stores conversation history and approval records.
+
+## What I tested
+
+The [main test run](https://github.com/Canepro/agent-core/actions/runs/49643792967) passed 2,759 tests. I ran the cases that need a different setup separately. All [28 additional tests](https://github.com/Canepro/agent-core/actions/runs/49643719615) passed, including the browser and Docker checks.`,
+    image: '',
+    tags: ['TypeScript', 'Node.js', 'PostgreSQL', 'Mastra', 'AI agents'],
+    category: 'Backend',
+    featured: true,
+    source: 'https://github.com/Canepro/agent-core',
+    evidenceCaption: 'An illustration of a file approval. No files are sent or saved.',
+    year: '2026',
+    id: 12,
+  },
+  {
     title: 'Portable agent workflows',
     slug: 'codex-skills',
     description:
@@ -370,7 +399,7 @@ export const certifications: Certification[] = [
   {
     name: 'AWS Certified Cloud Practitioner',
     issuer: 'Amazon Web Services',
-    date: '',
+    date: 'Nov 2021',
     link: 'https://www.linkedin.com/in/vincent-mogah/details/certifications/',
   },
   {

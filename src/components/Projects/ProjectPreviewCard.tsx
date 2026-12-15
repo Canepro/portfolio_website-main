@@ -2,6 +2,7 @@ import { ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
 import { useId } from 'react';
 import { LabStudy, SkillStudy, skillResults } from '@/app/home/ProjectStudies';
+import { ApprovalDial } from '@/components/Projects/AgentApproval';
 import ProjectMedia from '@/components/ProjectMedia/ProjectMedia';
 import { safeExternalHref } from '@/lib/url';
 import { cn } from '@/lib/utils';
@@ -58,6 +59,13 @@ export function PipelineHealerFigure() {
 
 function workflowStudy(slug?: string) {
   switch (slug) {
+    case 'agent-core':
+      return {
+        label: 'Agent Core file approval',
+        art: <ApprovalDial />,
+        caption: 'report.md',
+        steps: ['Draft in thread', 'Ask for approval', 'Save if approved'],
+      };
     case 'codex-skills':
       return {
         label: 'agent-skills / procedure library',

@@ -26,7 +26,14 @@ Diagnosis. Select Review with the keyboard. Check that the run ends at
 pull request #91 and replay starts at Failure. With reduced motion the
 connector should change position immediately. Switch to Dashboard, then
 between Grafana and Argo CD in the next project. Each detail should open
-the full capture in a new tab. Return to the index and search for
+the full capture in a new tab.
+
+In the Agent Core example, choose Approve once and then Deny. The result
+should change from a shared copy to a draft that stays in the thread. Check
+the same controls on the case study. The example must never send a file.
+Search Work for `agent-core` and check the result links to that case study.
+
+Return to the index and search for
 `agent-skills`. The result must lead to the portable workflows case study.
 
 ## Observable success
