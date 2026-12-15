@@ -1,8 +1,8 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import localFont from 'next/font/local';
 import type { Metadata } from 'next';
 import { ArrowDown, ArrowRight, ArrowUpRight, MapPin } from 'lucide-react';
+import InteractiveV from '@/app/home/InteractiveV';
 import Showcase from '@/app/home/Showcase';
 import { buttonVariants } from '@/components/ui/button';
 import { certifications } from '@/constants/constants';
@@ -312,25 +312,7 @@ export default function HomePage() {
             </a>
           </div>
         </div>
-        <div className="cover-art" aria-hidden="true">
-          <Image
-            src="/images/vincent-v.webp"
-            alt=""
-            width={1402}
-            height={1122}
-            priority
-            unoptimized
-            className="hidden w-full dark:block"
-          />
-          <Image
-            src="/images/vincent-v-light.webp"
-            alt=""
-            width={1402}
-            height={1122}
-            unoptimized
-            className="w-full dark:hidden"
-          />
-        </div>
+        <InteractiveV />
       </section>
       <SelectedWork />
       <Experience />

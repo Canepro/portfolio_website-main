@@ -1,0 +1,109 @@
+.switch {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  padding: 0 4% 3% 0;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.label svg {
+  color: var(--color-accent);
+}
+
+.switch:hover,
+.switch:focus-visible,
+.sculpture[data-powered='true'] .label {
+  color: var(--color-text-primary);
+}
+
+.switch:focus-visible {
+  outline: none;
+}
+
+.switch:focus-visible .label {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+}
+
+.light,
+.reflection {
+  opacity: 0;
+}
+
+.reflection {
+  mix-blend-mode: overlay;
+}
+
+.sculpture[data-powered='true'] .light {
+  opacity: 1;
+}
+
+/* Material lighting stays warm against either background. */
+.halo {
+  stroke: #ff5100;
+  stroke-width: 42;
+  filter: blur(22px);
+}
+
+.filament {
+  stroke: #fff4c9;
+  stroke-width: 10;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px #ffb12c);
+}
+
+.fins {
+  stroke: #ff792c;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.fin {
+  opacity: 0.32;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .light {
+    transition: opacity 360ms ease-out;
+  }
+
+  .sculpture[data-powered='true'] .fin {
+    animation: conduct 900ms ease-out backwards;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .reflection {
+    transition: opacity 240ms;
+  }
+
+  .sculpture:hover .reflection {
+    opacity: 1;
+  }
+}
+
+@keyframes conduct {
+  0% {
+    opacity: 0;
+  }
+  24% {
+    opacity: 1;
+    stroke: #ffdf8a;
+  }
+  100% {
+    opacity: 0.32;
+  }
+}

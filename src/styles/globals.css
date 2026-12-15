@@ -145,7 +145,7 @@ html.light-theme {
     @apply mt-7 max-w-[20em] text-balance font-medium leading-tight tracking-tight;
   }
   .cover-art {
-    @apply mx-auto mt-6 w-full max-w-md mix-blend-multiply dark:mix-blend-screen;
+    @apply mx-auto mt-6 w-full max-w-md;
   }
   @media (min-width: 768px) {
     .portfolio-index .signature {
