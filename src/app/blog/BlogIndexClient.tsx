@@ -20,8 +20,7 @@ export default function BlogIndexClient({
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const activeTag = searchParams?.get('tag') ?? 'all';
-  const [selectedTag, setSelectedTag] = useState(activeTag);
+  const [selectedTag, setSelectedTag] = useState('all');
 
   useEffect(() => {
     setSelectedTag(searchParams?.get('tag') ?? 'all');

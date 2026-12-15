@@ -10,10 +10,10 @@ import styles from './Showcase.module.css';
 const dashboard = {
   label: 'Dashboard',
   src: '/images/pipelinehealer-dashboard-current.png',
-  alt: 'Healing throughput and reasons for holding actions for review.',
-  crop: [566, 181, 930, 227, 1907, 936],
+  alt: 'Processed runs, safety checks, failure types and repositories.',
+  crop: [566, 181, 930, 490, 1907, 936],
   stat: '141 runs',
-  detail: 'Policy held 51 actions for review over the 30 days shown.',
+  detail: 'Policy held 51 actions for review in this 30-day capture.',
 };
 const grafana = {
   label: 'Grafana',
@@ -29,7 +29,7 @@ const argo = {
   alt: 'The OKE observability stack was healthy and synced to main.',
   crop: [1039, 415, 421, 230, 1909, 976],
   stat: '10 healthy apps',
-  detail: 'Eight were in sync with Git. Argo CD could not confirm the other two.',
+  detail: 'Eight were in sync with Git. Two had unknown sync status.',
 };
 
 // The dashboard covers a month. This walkthrough follows one published demo run.
@@ -57,6 +57,8 @@ const steps = [
   },
 ];
 
+const stepTime = 6000;
+
 function Walkthrough() {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -69,12 +71,12 @@ function Walkthrough() {
     const timer = window.setTimeout(() => {
       setIndex(index + 1);
       if (index + 1 === steps.length - 1) setPlaying(false);
-    }, 6000);
+    }, stepTime);
     return () => window.clearTimeout(timer);
   }, [playing, index]);
 
   return (
-    <div className={styles.run}>
+    <>
       <div className={styles.scene}>
         <div className={styles.model} data-stage={step.label} aria-hidden="true">
           {[2, 1, 0].map(part => (
@@ -94,7 +96,7 @@ function Walkthrough() {
               <div
                 key={item.label}
                 className="col-start-1 row-start-1"
-                style={{ visibility: item === step ? 'visible' : 'hidden' }}
+                style={{ visibility: item === step ? undefined : 'hidden' }}
               >
                 <code className="text-sm text-[color:var(--color-accent)] sm:text-base">
                   {item.evidence}
@@ -137,6 +139,13 @@ function Walkthrough() {
               setIndex(i);
             }}
           >
+            {playing && index === i && (
+              <span
+                aria-hidden="true"
+                className={styles.elapsed}
+                style={{ animationDuration: `${stepTime}ms` }}
+              />
+            )}
             <span aria-hidden="true" className="mr-2 hidden font-mono sm:inline">
               0{i + 1}
             </span>
@@ -144,74 +153,89 @@ function Walkthrough() {
           </button>
         ))}
       </div>
-    </div>
+    </>
   );
 }
 
-function Capture({ view }: { view: typeof grafana }) {
+function Capture({ view, active }: { view: typeof grafana; active: boolean }) {
   const [x, y, w, h, width, height] = view.crop;
   return (
-    <a
-      href={view.src}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`Open full-size ${view.label} capture in a new tab`}
-      className={styles.capture}
-    >
+    <div className={styles.capture} inert={!active}>
       <span aria-live="polite" className={styles.caption}>
         <strong>{view.stat}</strong>
         {view.detail}
       </span>
-      <span className="relative block overflow-hidden" style={{ aspectRatio: `${w} / ${h}` }}>
-        <Image
-          key={view.src}
-          src={view.src}
-          alt={view.alt}
-          width={width}
-          height={height}
-          unoptimized
-          className="absolute max-w-none"
-          style={{
-            width: `${(100 * width) / w}%`,
-            left: `-${(100 * x) / w}%`,
-            top: `-${(100 * y) / h}%`,
-          }}
-        />
-      </span>
-      <span className="index-link text-sm">
-        Full capture <Maximize2 aria-hidden="true" size={15} />
-      </span>
-    </a>
+      <a
+        href={view.src}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="grid gap-5 group cursor-zoom-in"
+      >
+        <span className="relative block overflow-hidden" style={{ aspectRatio: `${w} / ${h}` }}>
+          {active && (
+            <Image
+              key={view.src}
+              src={view.src}
+              alt={view.alt}
+              width={width}
+              height={height}
+              unoptimized
+              className="absolute max-w-none"
+              style={{
+                width: `${(100 * width) / w}%`,
+                left: `-${(100 * x) / w}%`,
+                top: `-${(100 * y) / h}%`,
+              }}
+            />
+          )}
+        </span>
+        <span className="index-link text-sm group-hover:text-ring">
+          Full capture <span className="sr-only">of {view.label} in a new tab</span>
+          <Maximize2 aria-hidden="true" size={15} />
+        </span>
+      </a>
+    </div>
   );
 }
 
 export default function Showcase({ project }: { project: 'PipelineHealer' | 'OKE' }) {
-  const [secondView, setSecondView] = useState(false);
+  const [index, setIndex] = useState(0);
   const pipeline = project === 'PipelineHealer';
-  const labels = pipeline ? ['Walkthrough', dashboard.label] : [grafana.label, argo.label];
-  const capture = pipeline ? (secondView ? dashboard : null) : secondView ? argo : grafana;
+  const views = pipeline ? [null, dashboard] : [grafana, argo];
+  const selected = views[index];
   return (
     <div className={styles.stage} data-wide={pipeline}>
       <div role="group" aria-label={`Recorded ${project} views`} className={styles.views}>
-        {labels.map((label, i) => (
+        {views.map((view, i) => (
           <button
             type="button"
-            key={label}
-            aria-pressed={secondView === (i === 1)}
-            onClick={() => setSecondView(i === 1)}
+            key={view?.label ?? 'run'}
+            aria-pressed={selected === view}
+            onClick={() => setIndex(i)}
           >
-            {label}
+            {view?.label ?? 'Walkthrough'}
           </button>
         ))}
         <span className="ml-auto hidden font-mono text-xs text-muted-foreground sm:block">
-          {pipeline && !capture
+          {pipeline && !selected
             ? 'Recorded run'
             : pipeline
               ? '30-day capture'
               : 'Recorded deployment'}
         </span>
       </div>
-      {capture ? <Capture view={capture} /> : <Walkthrough />}
+      {/* Both views reserve their space. Mount only the selected full-resolution capture. */}
+      <div className={styles.panels}>
+        {views.map(view =>
+          view ? (
+            <Capture key={view.label} view={view} active={selected === view} />
+          ) : (
+            <div key="run" inert={!!selected}>
+              <Walkthrough key={selected?.label ?? 'walkthrough'} />
+            </div>
+          )
+        )}
+      </div>
     </div>
   );
 }

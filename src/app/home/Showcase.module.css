@@ -34,6 +34,19 @@
   border-color: var(--color-accent);
 }
 
+.panels {
+  display: grid;
+}
+
+.panels > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.panels > [inert] {
+  visibility: hidden;
+}
+
 .scene {
   display: grid;
   align-items: center;
@@ -112,6 +125,7 @@
 }
 
 .seek {
+  position: relative;
   flex: 1;
   min-height: 44px;
   border-top: 2px solid hsl(var(--input));
@@ -121,9 +135,8 @@
 .capture {
   padding-block: 1.5rem;
   display: grid;
-  align-content: space-between;
+  align-content: center;
   gap: 1.25rem;
-  cursor: zoom-in;
 }
 
 .caption {
@@ -136,8 +149,17 @@
   margin-top: 0;
 }
 
-.capture:hover > :last-child {
-  color: var(--color-accent);
+.capture a {
+  align-content: center;
+}
+
+@keyframes advance {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 
 @media (max-width: 400px) {
@@ -163,26 +185,26 @@
     align-items: center;
   }
   .stage[data-wide='true'] .capture {
-    grid-template-columns: 35% 1fr;
-    align-content: center;
+    grid-template-columns: 35% minmax(0, 1fr);
     align-items: center;
-    min-height: calc(clamp(20rem, 29vw, 27rem) + 44px + clamp(1.25rem, 3vw, 2.5rem));
-  }
-  .stage[data-wide='true'] .capture > :nth-child(2) {
-    grid-area: 1 / 2 / 3 / 3;
-  }
-  .stage[data-wide='true'] .caption {
-    align-self: end;
   }
   .stage[data-wide='true'] .caption strong {
     font-size: clamp(2rem, 5vw, 4.75rem);
   }
-  .stage[data-wide='true'] .capture > :last-child {
-    align-self: start;
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .elapsed {
+    position: absolute;
+    top: -2px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--color-text-primary);
+    transform-origin: left;
+    animation: advance linear forwards;
+  }
+
   .model img {
     transition: transform 720ms cubic-bezier(0.22, 0.82, 0.2, 1);
   }

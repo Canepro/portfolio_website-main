@@ -49,19 +49,24 @@ const live = makeIndex(projects.filter(hasLiveDemo));
 export default function ProjectsPageClient() {
   const router = useRouter();
   const params = useSearchParams();
-  const liveOnly = params?.get('mode') === 'live';
+  // The static HTML is the complete index, including on filtered deep links.
+  // Apply the URL after hydration so the first render matches the server.
+  const [liveOnly, setLiveOnly] = useState(false);
+  const [categoryValue, setCategoryValue] = useState('all');
+  const [search, setSearch] = useState('');
   const { entries, categories } = liveOnly ? live : all;
-  const category =
-    projectCategories.find(c => c.value === params?.get('category')) ?? projectCategories[0];
-  const q = params?.get('q') ?? '';
-  const [search, setSearch] = useState(q);
+  const category = projectCategories.find(c => c.value === categoryValue) ?? projectCategories[0];
 
-  // Keep a space at the cursor while the URL reflects the trimmed search.
   useEffect(() => {
-    setSearch(current => (current.trim() === q ? current : q));
-  }, [q]);
+    setLiveOnly(params?.get('mode') === 'live');
+    setCategoryValue(params?.get('category') ?? 'all');
+    const query = params?.get('q') ?? '';
+    // A trailing space belongs to the input, not the URL.
+    setSearch(current => (current.trim() === query ? current : query));
+  }, [params]);
 
   function updateFilters(query: string, value: string) {
+    setCategoryValue(value);
     setSearch(query);
     const next = new URLSearchParams();
     if (liveOnly) next.set('mode', 'live');

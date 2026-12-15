@@ -74,6 +74,8 @@ class AnalyticsService {
 
     try {
       const response = await fetch('/api/metrics', {
+        // Visibility changes can fire while WebKit is unloading the current page.
+        keepalive: true,
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
