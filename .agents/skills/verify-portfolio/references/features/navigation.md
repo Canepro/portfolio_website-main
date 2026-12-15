@@ -19,6 +19,16 @@ toggling.
 
 `header` link named `Email Vincent` must be visible, have `mailto:vincentmogah@outlook.com`, and receive keyboard focus without activation. Click the button named `Switch to light mode` or `Switch to dark mode`; its accessible name must offer the opposite transition. At 390px click `Open menu`, require dialog `Navigation`, then click `Writing` within navigation `Mobile`.
 
+## Selected work (manual)
+
+Follow the work link. Play the PipelineHealer walkthrough and pause at
+Diagnosis. Select Review with the keyboard. Check that the run ends at
+pull request #91 and replay starts at Failure. With reduced motion the
+connector should change position immediately. Switch to Dashboard, then
+between Grafana and Argo CD in the next project. Each detail should open
+the full capture in a new tab. Return to the index and search for
+`agent-skills`. The result must lead to the portable workflows case study.
+
 ## Observable success
 
 Home has `main h1`; theme button changes state; menu opens, Writing reaches `/blog`, and the dialog closes.

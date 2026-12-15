@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import localFont from 'next/font/local';
+import { SkillStudy, LabStudy } from '@/app/home/ProjectStudies';
 import type { Metadata } from 'next';
 import { ArrowDown, ArrowRight, ArrowUpRight, MapPin } from 'lucide-react';
 import InteractiveV from '@/app/home/InteractiveV';
@@ -11,13 +11,6 @@ import { skillGroups } from '@/content/skills';
 import { getAllBlogPostsMeta } from '@/lib/blog';
 import { cn } from '@/lib/utils';
 import { safeExternalHref } from '@/lib/url';
-
-const display = localFont({
-  src: './fonts/Geist-Latin.woff2',
-  weight: '100 900',
-  variable: '--font-display',
-  display: 'swap',
-});
 
 export const dynamic = 'force-static';
 const title = `${profile.name} | Site reliability and platform engineer`;
@@ -78,31 +71,18 @@ function SelectedWork() {
           All projects <ArrowUpRight aria-hidden="true" size={18} />
         </Link>
       </div>
-      <article className="featured-work">
-        <div>
-          <ProjectTitle number="01" slug="pipelinehealer">
-            PipelineHealer
-          </ProjectTitle>
-          <p className="project-summary">
+      <article className="py-10 lg:py-14">
+        <div className="mb-7 grid gap-5 md:grid-cols-[42%_1fr] md:items-end md:gap-12 lg:mb-10">
+          <div>
+            <ProjectTitle number="01" slug="pipelinehealer">
+              PipelineHealer
+            </ProjectTitle>
+            <ProjectLinks slug="pipelinehealer" repo="pipelinehealer" />
+          </div>
+          <p className="project-summary mt-0 max-w-[60ch]">
             I built PipelineHealer to diagnose failed GitHub Actions and Jenkins builds. It opens a
             fix for review when policy allows. Otherwise it files an issue with the evidence.
           </p>
-          <p className="mt-5 text-sm text-muted-foreground">Recorded over 30 days</p>
-          <dl className="mt-2 flex gap-8">
-            <div>
-              <dt className="sr-only">Runs processed</dt>
-              <dd>
-                <strong className="work-stat">141</strong> runs
-              </dd>
-            </div>
-            <div>
-              <dt className="sr-only">Actions held by policy</dt>
-              <dd>
-                <strong className="work-stat">51</strong> gated
-              </dd>
-            </div>
-          </dl>
-          <ProjectLinks slug="pipelinehealer" repo="pipelinehealer" />
         </div>
         <Showcase project="PipelineHealer" />
       </article>
@@ -115,9 +95,7 @@ function SelectedWork() {
             I used Terraform to build a Kubernetes hub on Oracle Cloud and Argo CD to manage two
             clusters from Git. The hub collected metrics, logs and traces in one place.
           </p>
-          <p className="mt-5 text-sm text-muted-foreground">
-            Recorded deployment · 10 Argo CD applications
-          </p>
+
           <ProjectLinks
             slug="central-observability-hub-stack"
             repo="central-observability-hub-stack"
@@ -137,22 +115,7 @@ function SelectedWork() {
             I keep my coding agents’ instructions in one place. When I tested one skill, mira-mode,
             three failures each came down to a single sentence.
           </p>
-          <figure className="mt-auto">
-            <div aria-hidden="true" className="flex h-10 gap-[1.1%]">
-              {Array.from({ length: 22 }, (_, i) => (
-                <span className={i < 19 ? 'flex-1 bg-foreground' : 'flex-1 bg-ring'} key={i} />
-              ))}
-            </div>
-            <figcaption className="mt-3 text-sm text-muted-foreground">
-              <Link
-                className="underline underline-offset-4 hover:text-foreground"
-                href="/blog/2026-10-02-testing-a-skill-against-real-runs"
-              >
-                mira-mode test
-              </Link>{' '}
-              · 19 passed, 3 failed out of 22 scenarios
-            </figcaption>
-          </figure>
+          <SkillStudy />
           <ProjectLinks slug="codex-skills" repo="agent-skills" />
         </article>
         <article className="flex flex-col">
@@ -163,17 +126,7 @@ function SelectedWork() {
             I built a Go command-line tool to set up a fresh lab VM or workstation. It installs the
             tools I need without admin rights and protects running labs.
           </p>
-          <div className="mt-auto">
-            <code className="flex min-h-10 items-center gap-3 text-base font-medium sm:text-xl">
-              <span aria-hidden="true" className="text-[color:var(--color-accent)]">
-                $
-              </span>
-              labrig up k3s --with iac
-            </code>
-            <p className="mt-3 text-sm text-muted-foreground">
-              Tool profiles for Linux, macOS and Windows
-            </p>
-          </div>
+          <LabStudy />
           <ProjectLinks slug="labrig" repo="labrig" />
         </article>
       </div>
@@ -200,11 +153,11 @@ function Experience() {
     <div className="work-pair">
       <section id="capabilities" aria-labelledby="capabilities-title">
         <h2 id="capabilities-title">Capabilities</h2>
-        <div className="my-7 grid gap-5">
+        <div className="my-6 divide-y divide-border">
           {groups.map(group => (
-            <div key={group.title}>
+            <div key={group.title} className="py-4 first:pt-1 last:pb-0">
               <h3 className="text-lg font-semibold tracking-tight">{group.title}</h3>
-              <div className="mt-1 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
+              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
                 {group.evidence
                   ?.filter(item => !item.href.includes('signalforge'))
                   .slice(0, 3)
@@ -228,7 +181,9 @@ function Experience() {
           ))}
         </div>
         <details className="border-t border-border">
-          <summary className="cursor-pointer pt-4 font-medium">Full tool list</summary>
+          <summary className="cursor-pointer py-4 font-medium marker:text-ring hover:text-ring">
+            Full tool list
+          </summary>
           {skillGroups.map(group => (
             <div key={group.title} className="mt-4 text-sm leading-relaxed">
               <p className="font-semibold">{group.title}</p>
@@ -277,7 +232,7 @@ export default function HomePage() {
   const posts = getAllBlogPostsMeta().slice(0, 2);
   const linkedin = safeExternalHref(profile.links.linkedin);
   return (
-    <div className={`site-frame portfolio-index ${display.variable}`}>
+    <div className="site-frame portfolio-index">
       <section className="cover" aria-labelledby="hero-title">
         <div className="relative z-10">
           <h1 id="hero-title" className="signature">
@@ -336,7 +291,7 @@ export default function HomePage() {
               <time dateTime={post.date} className="font-mono text-sm text-muted-foreground">
                 {post.date}
               </time>
-              <h3 className="col-start-1 text-xl font-medium leading-tight tracking-tight group-hover:underline md:col-start-2 md:text-2xl">
+              <h3 className="col-start-1 story-title group-hover:underline md:col-start-2">
                 {post.title}
               </h3>
               <ArrowUpRight
@@ -347,7 +302,24 @@ export default function HomePage() {
           </article>
         ))}
       </section>
-      <section id="contact" aria-labelledby="contact-title" className="py-14 md:py-20">
+      <section id="contact" aria-labelledby="contact-title" className="relative py-14 md:py-24">
+        <a href="#content" className="return-mark" aria-label="Back to top">
+          <svg
+            viewBox="0 0 200 108"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="3"
+          >
+            {Array.from({ length: 14 }, (_, i) => (
+              <path
+                key={i}
+                d="M8 94 100 10 192 94"
+                transform={`translate(0 ${i * 6}) scale(1 ${1 - i / 15})`}
+              />
+            ))}
+          </svg>
+        </a>
         <h2 id="contact-title" className="signature">
           Let&apos;s talk
           <span aria-hidden="true" />

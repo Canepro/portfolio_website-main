@@ -9,6 +9,13 @@ import { getSiteUrl } from '@/lib/site';
 import '@/styles/GlobalStyles.css';
 import '@/styles/globals.css';
 
+const display = localFont({
+  src: './fonts/Geist-Latin.woff2',
+  weight: '100 900',
+  variable: '--font-display',
+  display: 'swap',
+});
+
 const ibmPlexSans = localFont({
   src: [
     { path: './fonts/IBMPlexSans-Light.woff2', weight: '300', style: 'normal' },
@@ -69,7 +76,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // Default to dark (site is designed dark-first). theme-init.js will flip to light if user chose it.
     <html
       lang="en-GB"
-      className={`${ibmPlexSans.variable} ${ibmPlexMono.variable} dark`}
+      className={`${ibmPlexSans.variable} ${ibmPlexMono.variable} ${display.variable} dark`}
       suppressHydrationWarning
     >
       <head>

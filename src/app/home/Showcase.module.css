@@ -1,0 +1,192 @@
+.stage {
+  --pad: clamp(1rem, 3vw, 3rem);
+  background: linear-gradient(118deg, hsl(var(--surface) / 0.95), hsl(var(--surface) / 0.48));
+  padding-inline: var(--pad);
+  border-radius: var(--radius);
+}
+
+.views,
+.transport {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.45rem, 2vw, 2rem);
+}
+
+.views {
+  gap: 1.5rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.views button,
+.seek {
+  font-weight: 500;
+  font-size: 0.93rem;
+  min-height: 3.5rem;
+  color: var(--color-text-secondary);
+}
+
+.views button {
+  border-bottom: 2px solid transparent;
+}
+
+.stage button:is(:hover, [aria-pressed='true']) {
+  color: var(--color-text-primary);
+  border-color: var(--color-accent);
+}
+
+.scene {
+  display: grid;
+  align-items: center;
+}
+
+.copy {
+  padding-block: 0.5rem 2rem;
+}
+
+.headline,
+.caption strong {
+  display: block;
+  font:
+    740 clamp(1.75rem, 4.4vw, 4.25rem)/1 var(--font-display),
+    sans-serif;
+  letter-spacing: -0.05em;
+  color: var(--color-text-primary);
+  margin-block: 0.8rem;
+}
+
+/* Separate renders share a common axle. Slide the two ends along it and
+   lift the centre ring perpendicular to it when the connection breaks. */
+.model {
+  --gap: 60%;
+  width: 100%;
+  aspect-ratio: 1.69;
+  position: relative;
+  transform: rotate(-19deg);
+  pointer-events: none;
+}
+
+.model[data-stage='Diagnosis'] {
+  --gap: 48%;
+}
+
+.model[data-stage='Review'] {
+  --gap: 26%;
+}
+
+.model img {
+  width: 45%;
+  position: absolute;
+  left: 27.5%;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.model img:first-child {
+  transform: translate(var(--gap), -50%);
+}
+.model img:last-child {
+  transform: translate(calc(-1 * var(--gap)), -50%);
+}
+.model[data-stage='Failure'] img:nth-child(2) {
+  transform: translateY(-77%);
+}
+
+.transport {
+  padding-bottom: clamp(1.25rem, 3vw, 2.5rem);
+  align-items: flex-start;
+}
+
+.stage .play {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  background: var(--color-accent);
+  color: var(--color-bg-primary);
+}
+
+.stage .play:hover {
+  background: var(--color-text-primary);
+  color: var(--color-bg-primary);
+}
+
+.seek {
+  flex: 1;
+  min-height: 44px;
+  border-top: 2px solid hsl(var(--input));
+  text-align: left;
+}
+
+.capture {
+  padding-block: 1.5rem;
+  display: grid;
+  align-content: space-between;
+  gap: 1.25rem;
+  cursor: zoom-in;
+}
+
+.caption {
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+.caption strong {
+  font-size: clamp(1.75rem, 2.8vw, 2.875rem);
+  margin-top: 0;
+}
+
+.capture:hover > :last-child {
+  color: var(--color-accent);
+}
+
+@media (max-width: 400px) {
+  .seek {
+    font-size: 0.8125rem;
+    text-align: center;
+  }
+}
+
+@media (min-width: 768px) {
+  .scene {
+    grid-template-columns: 46% 54%;
+    min-height: clamp(20rem, 29vw, 27rem);
+  }
+
+  .model {
+    grid-area: 1 / 2;
+  }
+  .copy {
+    padding: 2rem 0 2rem 1vw;
+  }
+  .transport {
+    align-items: center;
+  }
+  .stage[data-wide='true'] .capture {
+    grid-template-columns: 35% 1fr;
+    align-content: center;
+    align-items: center;
+    min-height: calc(clamp(20rem, 29vw, 27rem) + 44px + clamp(1.25rem, 3vw, 2.5rem));
+  }
+  .stage[data-wide='true'] .capture > :nth-child(2) {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+  .stage[data-wide='true'] .caption {
+    align-self: end;
+  }
+  .stage[data-wide='true'] .caption strong {
+    font-size: clamp(2rem, 5vw, 4.75rem);
+  }
+  .stage[data-wide='true'] .capture > :last-child {
+    align-self: start;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .model img {
+    transition: transform 720ms cubic-bezier(0.22, 0.82, 0.2, 1);
+  }
+  .play {
+    transition: background-color 180ms;
+  }
+}

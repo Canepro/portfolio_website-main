@@ -98,7 +98,7 @@ the quiet surface on hover. Use `--ring` for visible keyboard focus.
 ## Typography
 
 Use the locally bundled IBM Plex Sans faces at weights 300, 400, 500, 600, and 700. IBM Plex Mono uses 400, 500, and 600 for dates, technical labels, and code.
-The home page loads Geist locally through `--font-display`. Use weight 840 for
+The root layout loads Geist locally through `--font-display`. Use weight 840 for
 Vincent’s name and the contact heading, and 780 for section and project titles.
 The name scales with the viewport up to 156px on desktop.
 
@@ -117,8 +117,8 @@ The Tailwind type scale reads these CSS tokens. Sizes preserve the existing scal
 | `text-5xl` / `--type-5xl`   | 48px | 1                   | Larger titles                    |
 | `text-6xl` / `--type-6xl`   | 60px | 1                   | Large page titles                |
 
-Page and section headings keep their current medium weight and tight tracking;
-long-form headings use semibold. `proseClasses` owns shared Markdown and MDX
+Short page titles use the same square full stop as the signature. Longer titles
+use a smaller display size and wrap across balanced lines. Long-form headings use semibold. `proseClasses` owns shared Markdown and MDX
 reading treatment: 16px mobile, 18px desktop, `--leading-prose: 2rem` (32px)
 line height. Published MDX paragraphs and lists preserve their existing
 `--leading-mdx: 1.75rem` (28px) line height. Inline and
@@ -130,7 +130,14 @@ The header, homepage and footer share `.site-frame` with an 88rem maximum
 width and 20px, 32px and 56px gutters. Stack the artwork below the name on
 phones. Give the first two projects room for a recorded view and a second
 view the reader can choose. Each screenshot links to the full capture.
-Keep the article reading width in PageShell.
+Keep the article reading width in PageShell. The work and writing indexes
+share the home page gutters.
+
+The PipelineHealer walkthrough opens on the failure. Play advances to the
+rule match and then stops at review. Selecting any step pauses the run.
+The connector illustrates the sequence. Only the dashboard view shows the
+30-day capture. The two OKE views crop the recorded consoles around the
+network trace and the observability application. Keep the full images linked.
 
 ## Shape and elevation
 

@@ -24,11 +24,11 @@ export function PageShell({
   width = 'wide',
   className,
 }: PageShellProps) {
-  const maxWidth = width === 'narrow' ? 'max-w-3xl' : 'max-w-6xl';
+  const compactTitle = title.length <= 10;
 
   return (
-    <div className={cn('px-6 py-12 md:px-10 md:py-16', className)}>
-      <div className={cn('mx-auto', maxWidth)}>
+    <div className={cn('site-frame py-10 md:py-14', className)}>
+      <div className={cn('mx-auto', width === 'narrow' && 'max-w-3xl')}>
         {(back || meta) && (
           <div className="flex flex-wrap items-center justify-between gap-4">
             {back ? (
@@ -49,14 +49,15 @@ export function PageShell({
           {eyebrow ? <SectionLabel className="mt-0">{eyebrow}</SectionLabel> : null}
           <h1
             className={cn(
-              'text-4xl font-medium leading-tight tracking-tight md:text-5xl',
+              'page-title',
+              compactTitle && 'short-title',
               eyebrow ? 'mt-4' : undefined
             )}
           >
             {title}
           </h1>
           {description ? (
-            <p className="mt-3 max-w-3xl text-[color:var(--color-text-secondary)] leading-7">
+            <p className="mt-5 max-w-3xl text-muted-foreground leading-7 md:text-lg">
               {description}
             </p>
           ) : null}

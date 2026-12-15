@@ -2,64 +2,140 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState } from 'react';
-import { ArrowUpRight, Maximize2 } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { useEffect, useState } from 'react';
+import { ArrowUpRight, Maximize2, Pause, Play, RotateCcw } from 'lucide-react';
+import styles from './Showcase.module.css';
 
+// Source rectangles in the full captures. Keep the original one click away.
 const dashboard = {
   label: 'Dashboard',
   src: '/images/pipelinehealer-dashboard-current.png',
-  alt: 'PipelineHealer recorded 141 runs and gated 51 actions in 30 days.',
+  alt: 'Healing throughput and reasons for holding actions for review.',
+  crop: [566, 181, 930, 227, 1907, 936],
+  stat: '141 runs',
+  detail: 'Policy held 51 actions for review over the 30 days shown.',
 };
 const grafana = {
   label: 'Grafana',
   src: '/images/grafana_k8s_dashboard.png',
-  alt: 'Recorded Grafana dashboard with 33 workloads and 39 pods on OKE.',
+  alt: 'Network traffic on OKE with a spike at 09:10.',
+  crop: [1265, 191, 625, 242, 1892, 989],
+  stat: '33 workloads',
+  detail: 'Grafana recorded 39 pods across two nodes.',
 };
 const argo = {
   label: 'Argo CD',
   src: '/images/ArgoCD_set-up.png',
-  alt: 'Recorded Argo CD console with 10 healthy applications.',
+  alt: 'The OKE observability stack was healthy and synced to main.',
+  crop: [1039, 415, 421, 230, 1909, 976],
+  stat: '10 healthy apps',
+  detail: 'Eight were in sync with Git. Argo CD could not confirm the other two.',
 };
 
-// The dashboard covers a month. The walkthrough follows one published demo run.
+// The dashboard covers a month. This walkthrough follows one published demo run.
 const steps = [
   {
     label: 'Failure',
-    title: 'The build stopped at npm install.',
+    title: 'Build failed',
     detail:
-      'I put a version of left-pad that doesn’t exist in the demo build. The registry returned a 404.',
+      'I asked npm to install a version of left-pad that doesn’t exist. The registry returned a 404.',
     evidence: 'left-pad@999.0.0',
   },
   {
     label: 'Diagnosis',
-    title: 'The logs pointed to a missing version.',
+    title: 'Rule matched',
     detail:
-      'PipelineHealer recognised the error from the npm log. It skipped the AI call because a rule already matched.',
+      'PipelineHealer recognised the missing dependency in the log. A rule matched, so it skipped the AI call.',
     evidence: 'npm ERR! 404 Not Found',
   },
   {
     label: 'Review',
-    title: 'The fix went to a reviewer.',
+    title: 'Fix proposed',
     detail:
-      'PipelineHealer removed the bad entry on a branch and opened pull request #91. It linked the diagnosis to the failed run.',
+      'PipelineHealer removed the bad entry on a branch and opened pull request #91 for review.',
     evidence: 'fix/update-left-pad',
   },
 ];
 
 function Walkthrough() {
   const [index, setIndex] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const last = index === steps.length - 1;
+  const Icon = playing ? Pause : last ? RotateCcw : Play;
   const step = steps[index];
+
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setTimeout(() => {
+      setIndex(index + 1);
+      if (index + 1 === steps.length - 1) setPlaying(false);
+    }, 6000);
+    return () => window.clearTimeout(timer);
+  }, [playing, index]);
+
   return (
-    <div className="flex flex-col justify-between gap-5 p-5 sm:p-8 lg:p-10">
-      <div role="group" aria-label="Recorded run steps" className="flex gap-1 sm:gap-4">
+    <div className={styles.run}>
+      <div className={styles.scene}>
+        <div className={styles.model} data-stage={step.label} aria-hidden="true">
+          {[2, 1, 0].map(part => (
+            <Image
+              key={part}
+              src={`/images/pipeline-${part}.webp`}
+              alt=""
+              unoptimized
+              width={768}
+              height={512}
+            />
+          ))}
+        </div>
+        <div className={styles.copy}>
+          <div className="grid" aria-live="polite" aria-atomic="true">
+            {steps.map(item => (
+              <div
+                key={item.label}
+                className="col-start-1 row-start-1"
+                style={{ visibility: item === step ? 'visible' : 'hidden' }}
+              >
+                <code className="text-sm text-[color:var(--color-accent)] sm:text-base">
+                  {item.evidence}
+                </code>
+                <p className={styles.headline}>{item.title}</p>
+                <p className="max-w-[41ch] leading-relaxed text-muted-foreground lg:text-lg">
+                  {item.detail}
+                </p>
+              </div>
+            ))}
+          </div>
+          <Link
+            className="index-link mt-5 text-sm"
+            href="/blog/2026-03-03-pipelinehealer-webhook-to-pull-request"
+          >
+            Read the full run <ArrowUpRight aria-hidden="true" size={16} />
+          </Link>
+        </div>
+      </div>
+      <div role="group" aria-label="Recorded run steps" className={styles.transport}>
+        <button
+          type="button"
+          className={styles.play}
+          aria-label={playing ? 'Pause run' : last ? 'Replay run' : 'Play run'}
+          onClick={() => {
+            if (last) setIndex(0);
+            setPlaying(!playing);
+          }}
+        >
+          <Icon aria-hidden="true" size={18} fill={last ? 'none' : 'currentColor'} />
+        </button>
         {steps.map(({ label }, i) => (
           <button
-            key={label}
             type="button"
+            key={label}
+            className={styles.seek}
             aria-pressed={index === i}
-            onClick={() => setIndex(i)}
-            className="flex-1 border-t-2 border-input py-3 text-left text-sm font-medium text-muted-foreground hover:text-foreground aria-pressed:border-ring aria-pressed:text-foreground"
+            onClick={() => {
+              setPlaying(false);
+              setIndex(i);
+            }}
           >
             <span aria-hidden="true" className="mr-2 hidden font-mono sm:inline">
               0{i + 1}
@@ -68,86 +144,74 @@ function Walkthrough() {
           </button>
         ))}
       </div>
-      <div aria-live="polite" aria-atomic="true">
-        <p className="text-balance text-xl font-semibold tracking-tight sm:text-2xl">
-          {step.title}
-        </p>
-        <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
-          {step.detail}
-        </p>
-        <code className="mt-4 block text-sm text-[color:var(--color-accent)]">{step.evidence}</code>
-      </div>
-      <Link
-        className="index-link self-start text-sm"
-        href="/blog/2026-03-03-pipelinehealer-webhook-to-pull-request"
-      >
-        Read the full run <ArrowUpRight aria-hidden="true" size={16} />
-      </Link>
     </div>
+  );
+}
+
+function Capture({ view }: { view: typeof grafana }) {
+  const [x, y, w, h, width, height] = view.crop;
+  return (
+    <a
+      href={view.src}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`Open full-size ${view.label} capture in a new tab`}
+      className={styles.capture}
+    >
+      <span aria-live="polite" className={styles.caption}>
+        <strong>{view.stat}</strong>
+        {view.detail}
+      </span>
+      <span className="relative block overflow-hidden" style={{ aspectRatio: `${w} / ${h}` }}>
+        <Image
+          key={view.src}
+          src={view.src}
+          alt={view.alt}
+          width={width}
+          height={height}
+          unoptimized
+          className="absolute max-w-none"
+          style={{
+            width: `${(100 * width) / w}%`,
+            left: `-${(100 * x) / w}%`,
+            top: `-${(100 * y) / h}%`,
+          }}
+        />
+      </span>
+      <span className="index-link text-sm">
+        Full capture <Maximize2 aria-hidden="true" size={15} />
+      </span>
+    </a>
   );
 }
 
 export default function Showcase({ project }: { project: 'PipelineHealer' | 'OKE' }) {
   const [secondView, setSecondView] = useState(false);
   const pipeline = project === 'PipelineHealer';
-  const labels = pipeline ? [dashboard.label, 'Walkthrough'] : [grafana.label, argo.label];
-  const capture = pipeline ? (secondView ? null : dashboard) : secondView ? argo : grafana;
+  const labels = pipeline ? ['Walkthrough', dashboard.label] : [grafana.label, argo.label];
+  const capture = pipeline ? (secondView ? dashboard : null) : secondView ? argo : grafana;
   return (
-    <div className="overflow-hidden rounded-lg border border-border bg-card">
-      <div className="border-b border-border pl-4 pr-16 sm:pl-6 sm:pr-20">
-        <div role="group" aria-label={`Recorded ${project} views`} className="flex gap-5">
-          {labels.map((label, i) => (
-            <button
-              type="button"
-              key={label}
-              aria-pressed={secondView === (i === 1)}
-              onClick={() => setSecondView(i === 1)}
-              className="border-b-2 border-transparent py-3 focus-visible:outline-offset-[-2px] text-sm font-medium text-muted-foreground hover:text-foreground aria-pressed:border-ring aria-pressed:text-foreground"
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
-      {capture ? (
-        <a
-          href={capture.src}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Open full-size ${capture.label} capture in a new tab`}
-          title="Open full-size image"
-          className="group relative block cursor-zoom-in focus-visible:outline-offset-[-2px]"
-        >
-          <span className="absolute bottom-full right-3 grid size-11 place-items-center group-hover:text-[color:var(--color-accent)] group-focus-visible:text-[color:var(--color-accent)] sm:right-5">
-            <Maximize2 aria-hidden="true" size={17} />
-          </span>
-          <span
-            className={cn(
-              'relative block overflow-hidden bg-black',
-              pipeline ? 'aspect-[7/5]' : 'aspect-video'
-            )}
+    <div className={styles.stage} data-wide={pipeline}>
+      <div role="group" aria-label={`Recorded ${project} views`} className={styles.views}>
+        {labels.map((label, i) => (
+          <button
+            type="button"
+            key={label}
+            aria-pressed={secondView === (i === 1)}
+            onClick={() => setSecondView(i === 1)}
           >
-            <Image
-              key={capture.src}
-              src={capture.src}
-              alt={capture.alt}
-              fill
-              sizes={
-                pipeline
-                  ? '(min-width: 1280px) 1360px, (min-width: 900px) 100vw, 195vw'
-                  : '(min-width: 1280px) 780px, (min-width: 900px) 55vw, 100vw'
-              }
-              // Center the evidence column of the wide capture. The expand link keeps the full image.
-              className={cn(
-                'object-contain',
-                pipeline && 'origin-top -translate-x-[7.8%] scale-[1.95] object-top'
-              )}
-            />
-          </span>
-        </a>
-      ) : (
-        <Walkthrough />
-      )}
+            {label}
+          </button>
+        ))}
+        <span className="ml-auto hidden font-mono text-xs text-muted-foreground sm:block">
+          {pipeline && !capture
+            ? 'Recorded run'
+            : pipeline
+              ? '30-day capture'
+              : 'Recorded deployment'}
+        </span>
+      </div>
+      {capture ? <Capture view={capture} /> : <Walkthrough />}
     </div>
   );
 }
