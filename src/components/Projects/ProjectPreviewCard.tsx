@@ -64,7 +64,7 @@ function workflowStudy(slug?: string) {
         label: 'Agent Core in Rocket.Chat',
         art: <AgentPair />,
         caption: '@releases · @docs',
-        steps: ['Create an agent', 'Ask in Rocket.Chat', 'Check the source'],
+        steps: ['Create two agents', 'Ask both', 'Change one tool'],
       };
     case 'codex-skills':
       return {
@@ -124,9 +124,11 @@ export function WorkflowFigure({
   );
 }
 
-// The full dashboard belongs on the case study. Keep the flow legible at index size.
+// Use the illustrations on the index. Console and dashboard text needs a wider frame.
 export const previewImage = (project: Project) =>
-  project.slug === 'pipelinehealer' ? undefined : project.media || project.image;
+  project.slug === 'pipelinehealer' || project.slug === 'agent-core'
+    ? undefined
+    : project.media || project.image;
 
 const action =
   'inline-flex min-h-11 items-center gap-1 underline underline-offset-4 hover:text-ring';

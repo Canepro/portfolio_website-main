@@ -1,6 +1,20 @@
 import type { ProjectDetail } from '../types/project';
 
 export const projectDetails: Record<string, ProjectDetail> = {
+  'agent-core': {
+    slug: 'agent-core',
+    longDescription: `Two assistants can answer the same question in a Rocket.Chat thread. If I follow up with just one of them, I want it to remember its own answer.
+
+I gave each assistant its own account and stored its history separately for each conversation in PostgreSQL. An admin can [create an assistant in chat](https://github.com/Canepro/agent-core/blob/main/docs/using.md#creating-changing-and-removing-an-admin-agent) and choose its model, rooms, tools and daily budget.
+
+## What happens when one assistant changes
+
+I run the assistants in [one Node.js engine](https://github.com/Canepro/agent-core/blob/main/docs/how-it-works.md). It keeps questions in order and rebuilds only the assistant whose instructions changed. The downside is that restarting the engine interrupts any answers in progress.
+
+In the [shared thread test](https://github.com/Canepro/agent-core/blob/cecd3ba1c07aee7556ebb3e89ef9533f617a42bd/service/token-agent/host.test.ts#L805-L859), both assistants answered. The follow-up to Beta included its own earlier answer and left out Alpha's. When Alpha lost access, Beta still replied.
+
+The [main test run](https://github.com/Canepro/agent-core/actions/runs/49643792967) passed 2,759 tests. A [separate run on another revision](https://github.com/Canepro/agent-core/actions/runs/49643719615) passed 28 additional tests, including the browser and Docker checks.`,
+  },
   labrig: {
     slug: 'labrig',
     longDescription: `labrig is a single-binary Go CLI for launching and equipping iximiuz Labs playgrounds and non-admin development environments across Linux, macOS, and Windows.
@@ -50,39 +64,15 @@ export const projectDetails: Record<string, ProjectDetail> = {
   },
   pipelinehealer: {
     slug: 'pipelinehealer',
-    longDescription: `PipelineHealer handles failed GitHub Actions and Jenkins runs.
+    longDescription: `My first prototype sent build logs straight to a language model. The same failure could get different diagnoses. That made it hard to decide when the tool could safely propose a code change.
 
-1. Ingest the failure from the provider.
-2. Normalize it into diagnostics.
-3. Open a fix PR when policy allows it.
-4. File a structured issue when auto-edit is not safe.
+I [put pattern matching first](/blog/2026-03-28-why-pattern-first-beat-model-first-in-pipelinehealer). A known error follows a rule I can test. The model helps with ambiguous logs. In safe mode, a known fix can become a pull request. Other failures go to an issue for review. That leaves more for a person to check, but limits what the service can change.
 
-## Stack and deployment
+## A failed install, end to end
 
-- GitHub Actions plus a signed Jenkins bridge
-- Policy gates, repo allowlists, remediation modes, audit trail
-- Local, Docker/Podman, Helm/Kubernetes, Azure Container Apps
-
-## Links
-
-- **Deployment:** the hosted demo has been retired; recorded screenshots document the interface.
-- **Source:** https://github.com/Canepro/pipelinehealer
-
-Auto-fix runs only when the failure maps to a known safe change. Everything else becomes a reviewable issue with run context attached.`,
-    challenges: [
-      'Reducing failed-pipeline triage without auto-editing repos on ambiguous failures',
-      'Supporting GitHub Actions and Jenkins with one shared diagnosis and policy core',
-      'Explaining remediation decisions clearly enough to accept or reject quickly',
-      'Keeping deployment portable across local, containers, Kubernetes, and Azure',
-    ],
-    solutions: [
-      'Shared remediation core with provider-specific ingress for GitHub Actions and Jenkins',
-      'Policy gates, remediation modes, and allowlists on every auto-fix path',
-      'Run context stored as explicit diagnostics and auditable artifacts',
-      'Documented deploy paths for Azure Container Apps and Helm/Kubernetes',
-    ],
-    impact:
-      'Diagnosis pipeline, policy gates, Azure Container Apps deployment, and fix PRs tied to real CI runs.',
+1. I asked npm to install a version of left-pad that did not exist.
+2. A rule recognised the registry's 404 response and skipped the model call.
+3. PipelineHealer removed the bad entry on a branch and opened [pull request #91](/blog/2026-03-03-pipelinehealer-webhook-to-pull-request) for review.`,
     technologies: {
       Backend: ['Python', 'FastAPI'],
       Frontend: ['React', 'TypeScript'],
@@ -239,53 +229,15 @@ The deployment ran the LGTM stack (Loki, Grafana, Tempo, Mimir) within an OCI Al
   },
   'central-observability-hub-stack': {
     slug: 'central-observability-hub-stack',
-    longDescription: `Centralized observability hub deployed on **Oracle Kubernetes Engine (OKE)** to aggregate **metrics, logs, and traces** from multiple environments into one place.
+    longDescription: `I had a 200 GB storage budget for the lab. I needed room for both application data and a growing history of logs and traces.
 
-## Deployment status
+I stored Loki logs and Tempo traces in object storage. I used temporary storage for Alertmanager, so it could lose local state when Kubernetes replaced its pod. I kept persistent volumes for the services that needed them.
 
-The hosted Grafana environment has been retired. Source and recorded dashboards remain as evidence of the build.
+## What the dashboard could miss
 
-## Stack
+I used [Argo CD on OKE](/projects/hybrid-cloud-gitops-control-plane) to manage both clusters. Health told me whether the application was running. Sync told me whether it matched the version in Git.
 
-- **Grafana** (dashboards / exploration)
-- **Prometheus** (metrics collection + alerting patterns)
-- **Loki** (log aggregation)
-- **Tempo** (distributed tracing)
-- **Alertmanager** (alert routing)
-- **NGINX Ingress** + **cert-manager** (TLS + ingress routing)
-
-## Security notes
-
-- **TLS** terminated at ingress using cert-manager (Let's Encrypt).
-- **Ingestion endpoints** protected with **Basic Auth** (no anonymous remote-write / push endpoints).
-- Internal services remain **ClusterIP** unless explicitly exposed through authenticated ingress.
-
-## Storage
-
-- Object storage for Loki/Tempo persistence (OCI Object Storage / S3-compatible backend)
-
-## SRE notes
-
-- One hub aggregates telemetry from multiple clusters
-- Metrics, logs, and traces correlate in one place
-- Ingestion endpoints require auth; internal services stay ClusterIP unless exposed through ingress
-`,
-    challenges: [
-      'Designing a single hub to aggregate telemetry from multiple clusters/environments safely',
-      'Exposing ingestion endpoints publicly without allowing anonymous writes',
-      'Balancing cost constraints (free tier budget) with operational reliability',
-      'Choosing storage patterns that scale beyond local PVCs for logs and traces',
-      'Operating the stack with reproducible change control (Terraform + ArgoCD) rather than manual drift',
-    ],
-    solutions: [
-      'Deployed Grafana/Prometheus/Loki/Tempo on OKE with NGINX Ingress and cert-manager TLS',
-      'Implemented Basic Auth for ingestion endpoints to prevent unauthenticated writes',
-      'Kept internal components as ClusterIP and only exposed required ingress routes',
-      'Backed Loki/Tempo with object storage for durable, scalable persistence',
-      'Used Terraform for OCI/OKE lifecycle and ArgoCD for continuous reconciliation of the observability stack',
-    ],
-    impact:
-      'Grafana/Loki/Tempo hub on OKE with authenticated ingestion, object storage, and Terraform + Argo CD deploy.',
+In the [recorded Argo CD view](/images/ArgoCD_set-up.png), all ten applications looked healthy. I could confirm that eight matched Git. The other two had an unknown sync state.`,
     technologies: {
       Kubernetes: ['OKE', 'NGINX Ingress', 'cert-manager', 'Helm'],
       Observability: ['Grafana', 'Prometheus', 'Loki', 'Tempo', 'Alertmanager'],

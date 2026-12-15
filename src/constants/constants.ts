@@ -6,20 +6,7 @@ export const projects: Project[] = [
     slug: 'agent-core',
     description:
       'Create and manage specialist AI assistants in Rocket.Chat with separate accounts, rooms, tools, models and spending limits.',
-    longDescription: `I built Agent Core to run several assistants in one Rocket.Chat workspace. An admin can [create an assistant in chat](https://github.com/Canepro/agent-core/blob/main/docs/using.md#creating-changing-and-removing-an-admin-agent), give it instructions and choose who can use it.
-
-In the example above, Releases reads GitHub releases and Docs searches the Rocket.Chat guide. Try turning off access before you create either assistant. Then ask the same question again.
-
-## How I keep assistants separate
-
-Both assistants can work in the same thread. Each one answers its own mentions and keeps its own conversation history in PostgreSQL. The [Node.js engine](https://github.com/Canepro/agent-core/blob/main/docs/how-it-works.md) checks the room, the person asking and the assistant’s budget before it runs.
-
-I can change the model or instructions for one assistant while the other keeps answering questions. The engine checks the new configuration and rebuilds only the Mastra agent that changed.
-
-## What I tested
-
-The [main test run](https://github.com/Canepro/agent-core/actions/runs/49643792967) passed 2,759 tests. In a separate run on another revision, all [28 additional tests](https://github.com/Canepro/agent-core/actions/runs/49643719615) passed, including the browser and Docker checks.`,
-    image: '',
+    image: '/media/agent-core-lab.webp',
     tags: ['Rocket.Chat', 'TypeScript', 'Node.js', 'PostgreSQL', 'Mastra', 'AI agents'],
     category: 'Backend',
     featured: true,
@@ -33,13 +20,7 @@ The [main test run](https://github.com/Canepro/agent-core/actions/runs/496437929
     title: 'PipelineHealer',
     slug: 'pipelinehealer',
     description:
-      'Diagnoses failed GitHub Actions and Jenkins runs. Opens a fix PR when the path is safe; otherwise files a reviewable issue.',
-    longDescription: `OSS-first remediation platform for software-delivery pipelines.
-
-- Ingests failed runs from GitHub Actions and a signed Jenkins bridge
-- Normalizes failure context into reviewable diagnostics
-- Applies controlled remediation with policy gates and audit trails
-- Supports local, container, Kubernetes, and Azure deployment paths`,
+      'Diagnoses failed GitHub Actions and Jenkins builds, then opens a pull request or files an issue for review.',
     image: '/images/pipelinehealer-dashboard-current.png',
     tags: [
       'Python',
@@ -59,7 +40,7 @@ The [main test run](https://github.com/Canepro/agent-core/actions/runs/496437929
       note: 'The hosted demo has been retired. Source and recorded screenshots remain available.',
     },
     evidenceCaption:
-      'Recorded PipelineHealer dashboard: run diagnostics and remediation state. This is not a live deployment.',
+      'PipelineHealer processed 141 runs in this 30-day snapshot. Its rules held 51 actions for review.',
     id: 7,
   },
   {
@@ -185,20 +166,10 @@ The public repository includes the Go CLI, embedded bootstrap script, cross-OS b
     id: 5,
   },
   {
-    title: 'Central Observability Hub (Terraform-provisioned OKE + ArgoCD-managed LGTM)',
+    title: 'Observability and GitOps on OKE',
     slug: 'central-observability-hub-stack',
     description:
-      'Terraform-provisioned OKE hub running an ArgoCD-managed LGTM stack (Grafana/Loki/Tempo) with OTLP ingestion and durable storage backends.',
-    longDescription: `Central observability hub on Oracle Kubernetes Engine (OKE), provisioned with Terraform and managed through Argo CD.
-
-- Metrics: Prometheus
-- Logs: Loki with object storage backend
-- Traces: Tempo with object storage backend
-- Ingestion: OpenTelemetry Collector (OTLP)
-- Ingress: NGINX Ingress and cert-manager TLS
-- Operations: Argo CD reconciliation for day-2 changes
-
-The hosted Grafana deployment has been retired. The repository and screenshots document the build.`,
+      'I used Terraform and Argo CD to run a shared observability hub on Oracle Kubernetes Engine. Grafana brought metrics, logs and traces from two clusters into one place.',
     image: '/images/grafana_k8s_dashboard.png',
     tags: [
       'Kubernetes',
@@ -215,6 +186,7 @@ The hosted Grafana deployment has been retired. The repository and screenshots d
     category: 'Cloud',
     featured: true,
     source: 'https://github.com/Canepro/central-observability-hub-stack',
+    evidenceCaption: 'Grafana recorded 33 workloads and 39 pods across two nodes in this lab.',
     deployment: {
       status: 'retired',
       note: 'Historical deployment. The hosted environment has been retired; source and recorded evidence remain available.',

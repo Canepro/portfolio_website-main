@@ -87,6 +87,9 @@ function SelectedWork() {
           </p>
         </div>
         <AgentDemo />
+        <Link href="/projects/agent-core#lab" className="index-link mt-4 min-h-11">
+          Watch the lab recording <ArrowUpRight aria-hidden="true" size={17} />
+        </Link>
       </article>
       <article className="border-t border-border py-10 lg:py-14">
         <div className="mb-7 grid gap-5 md:grid-cols-[42%_1fr] md:items-end md:gap-12 lg:mb-10">
@@ -266,6 +269,9 @@ export default function HomePage() {
           <p className="mt-2 flex items-center gap-2 text-muted-foreground md:text-lg">
             <MapPin size={18} aria-hidden="true" />
             {profile.location}
+          </p>
+          <p className="mt-4 max-w-[36ch] text-balance leading-relaxed text-muted-foreground lg:text-lg">
+            I build automation that knows when to act and when to ask.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4 lg:mt-8 xl:gap-x-8">
             <a

@@ -21,13 +21,18 @@ toggling.
 
 ## Selected work (manual)
 
-Follow the work link. Agent Core should appear first. Create the Releases
-assistant, ask about the release and open the source. Start over and turn
-off GitHub access. Ask again and check that the assistant cannot check
-the source. Try Docs with and without access. Switch assistants while an
-answer is pending and check that the old answer stays hidden. Repeat on
-the case study and check that the simulation sends nothing to a workspace.
-Search Work for `agent-core` and follow the result to that case study.
+Follow the work link. Agent Core should appear first. Create both agents in
+the same room, then ask both questions. Check the release notes and thread
+guide links. Switch off GitHub access. Only Releases should lose its answer
+and source. Restore it and repeat for Docs. Start over and turn off a tool
+before creating the assistants. Check for the same result.
+
+Follow the lab recording link. Check that the silent recording waits for
+play, shows both console and thread tests, and can pause and seek. Read the
+transcript. Repeat the demo on the case study and check that the simulation
+sends nothing to a workspace. Search Work for `agent-core` and follow the
+result. Open the CV and check that both flagship projects link to their public
+sources.
 
 Return to the homepage. Play the PipelineHealer walkthrough and pause at
 Diagnosis. Select Review with the keyboard. Check that the run ends at
