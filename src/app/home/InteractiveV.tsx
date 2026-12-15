@@ -66,6 +66,10 @@ export default function InteractiveV() {
   const reflection = useRef<SVGGElement>(null);
   const [powered, setPowered] = useState<boolean | null>(null);
 
+  function clearReflection() {
+    reflection.current?.removeAttribute('data-lit');
+  }
+
   // Leave the original, non-interactive artwork in place until hydration.
   useEffect(() => setPowered(false), []);
 
@@ -130,7 +134,7 @@ export default function InteractiveV() {
               </g>
             </g>
             <g clipPath={`url(#${id}-steel)`} className={styles.reflection}>
-              <g ref={reflection}>
+              <g ref={reflection} className={styles.spot}>
                 <ellipse rx="190" ry="106" transform="rotate(-26)" fill={`url(#${id}-shine)`} />
               </g>
             </g>
@@ -138,28 +142,42 @@ export default function InteractiveV() {
         )}
       </div>
       {powered !== null && (
-        <button
-          type="button"
-          className={styles.switch}
-          onClick={() => setPowered(!powered)}
-          onPointerMove={event => {
-            if (
-              event.pointerType === 'touch' ||
-              window.matchMedia('(prefers-reduced-motion: reduce)').matches
-            )
-              return;
-            const { left, top, width, height } = event.currentTarget.getBoundingClientRect();
-            const x = ((event.clientX - left) * 900) / width;
-            const y = ((event.clientY - top) * 720) / height;
-            reflection.current?.setAttribute('transform', `translate(${x} ${y})`);
-          }}
-        >
-          <span className={styles.label}>
-            <Power size={16} aria-hidden="true" />
-            {powered ? 'Power off' : 'Power on'}
-            <span className="sr-only"> the V</span>
+        <>
+          <button
+            type="button"
+            className={styles.switch}
+            onClick={() => setPowered(!powered)}
+            onPointerLeave={clearReflection}
+            onPointerCancel={clearReflection}
+            onPointerDown={event => {
+              if (event.pointerType === 'touch') clearReflection();
+            }}
+            onPointerMove={event => {
+              if (
+                event.pointerType === 'touch' ||
+                window.matchMedia('(prefers-reduced-motion: reduce)').matches
+              ) {
+                clearReflection();
+                return;
+              }
+              const { left, top, width, height } = event.currentTarget.getBoundingClientRect();
+              if (!width || !height) return;
+              const x = ((event.clientX - left) * 900) / width;
+              const y = ((event.clientY - top) * 720) / height;
+              reflection.current?.setAttribute('transform', `translate(${x} ${y})`);
+              reflection.current?.setAttribute('data-lit', '');
+            }}
+          >
+            <span className={styles.label}>
+              <Power size={16} aria-hidden="true" />
+              {powered ? 'Power off' : 'Power on'}
+              <span className="sr-only"> the V</span>
+            </span>
+          </button>
+          <span className="sr-only" role="status">
+            {powered ? 'V lighting is on' : 'V lighting is off'}
           </span>
-        </button>
+        </>
       )}
     </div>
   );
