@@ -41,6 +41,7 @@ export default function BlogIndexClient({
 
   return (
     <PageShell
+      displayTitle
       title="Writing"
       description="Implementation notes, engineering decisions, and things that broke along the way."
       back={{ href: '/', label: 'Back home' }}

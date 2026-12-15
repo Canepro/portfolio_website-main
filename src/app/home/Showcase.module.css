@@ -112,6 +112,7 @@
 .stage .play {
   display: grid;
   place-items: center;
+  flex-shrink: 0;
   border-radius: 50%;
   width: 44px;
   height: 44px;

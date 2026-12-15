@@ -79,7 +79,7 @@ export default function ProjectDetailClient({ project, slug }: { project: Projec
               priority
               poster={project.image}
               fit={heroFit}
-              sizes="(max-width: 1200px) 100vw, 1120px"
+              sizes="(max-width: 1408px) 100vw, 1296px"
               className="object-contain"
             />
           </div>

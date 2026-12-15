@@ -99,7 +99,7 @@ export function WorkflowFigure({
   const flow = steps ??
     study?.steps ?? ['Read the source', 'Gather evidence', 'Verify the outcome'];
   return (
-    <div className="mx-auto max-w-2xl text-sm">
+    <div className="max-w-2xl text-sm">
       {study?.art}
       <p className="mt-3 font-mono">{study?.caption ?? label}</p>
       <ol
@@ -148,9 +148,8 @@ export default function ProjectPreviewCard({
     >
       <div className="min-w-0">
         <p className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-sm text-muted-foreground">
-          <span className="font-medium text-ring">
-            {project.slug === 'codex-skills' ? 'agent-skills' : project.category}
-          </span>
+          <span className="font-medium text-ring">{project.category}</span>
+          {project.slug === 'codex-skills' && <span>agent-skills</span>}
           {project.year && <span>{project.year}</span>}
           {project.deployment?.status === 'retired' && <span>Hosted demo retired</span>}
         </p>
@@ -178,12 +177,7 @@ export default function ProjectPreviewCard({
       </div>
       <figure className="min-w-0">
         <div className="relative">
-          <Link
-            href={href}
-            tabIndex={-1}
-            aria-label={`Read ${project.title} case study`}
-            className="absolute inset-0 z-10"
-          />
+          <Link href={href} tabIndex={-1} aria-hidden="true" className="absolute inset-0 z-10" />
           {image ? (
             <div className="relative aspect-video overflow-hidden rounded-lg border border-border bg-card">
               <ProjectMedia

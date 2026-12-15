@@ -53,6 +53,7 @@ export default function ContactClient() {
 
   return (
     <PageShell
+      displayTitle
       width="narrow"
       title="Contact"
       description="Send a message below. A repo link, job description, or error log helps."

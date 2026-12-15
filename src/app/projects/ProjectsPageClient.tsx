@@ -2,7 +2,7 @@
 
 import { Search, X } from 'lucide-react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { memo, useEffect, useState } from 'react';
 
 import { PageShell } from '@/components/layout/PageShell';
@@ -47,7 +47,6 @@ const all = makeIndex(projects);
 const live = makeIndex(projects.filter(hasLiveDemo));
 
 export default function ProjectsPageClient() {
-  const router = useRouter();
   const params = useSearchParams();
   // The static HTML is the complete index, including on filtered deep links.
   // Apply the URL after hydration so the first render matches the server.
@@ -55,7 +54,7 @@ export default function ProjectsPageClient() {
   const [categoryValue, setCategoryValue] = useState('all');
   const [search, setSearch] = useState('');
   const { entries, categories } = liveOnly ? live : all;
-  const category = projectCategories.find(c => c.value === categoryValue) ?? projectCategories[0];
+  const category = categories.find(c => c.value === categoryValue) ?? categories[0];
 
   useEffect(() => {
     setLiveOnly(params?.get('mode') === 'live');
@@ -73,7 +72,8 @@ export default function ProjectsPageClient() {
     if (value !== 'all') next.set('category', value);
     if (query.trim()) next.set('q', query.trim());
     const qs = next.toString();
-    router.replace(qs ? `/projects?${qs}` : '/projects', { scroll: false });
+    // Keep typing local so navigation responses cannot overwrite newer input.
+    window.history.replaceState(null, '', qs ? `/projects?${qs}` : '/projects');
   }
 
   const term = search.trim().toLowerCase();
@@ -84,10 +84,11 @@ export default function ProjectsPageClient() {
     )
     .map(({ project }) => project);
   const firstImage = results.find(previewImage);
-  const filtered = search !== '' || category.value !== 'all';
+  const filtered = term !== '' || category.value !== 'all';
 
   return (
     <PageShell
+      displayTitle
       title="Work"
       description="Agent workflows, CI remediation, infrastructure diagnostics, and earlier platform work."
     >

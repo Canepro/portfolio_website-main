@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 
 type PageShellProps = {
   eyebrow?: string;
+  displayTitle?: boolean;
   title: string;
   description?: string;
   back?: { href: string; label: string };
@@ -16,6 +17,7 @@ type PageShellProps = {
 
 export function PageShell({
   eyebrow,
+  displayTitle,
   title,
   description,
   back,
@@ -24,8 +26,6 @@ export function PageShell({
   width = 'wide',
   className,
 }: PageShellProps) {
-  const compactTitle = title.length <= 10;
-
   return (
     <div className={cn('site-frame py-10 md:py-14', className)}>
       <div className={cn('mx-auto', width === 'narrow' && 'max-w-3xl')}>
@@ -50,7 +50,7 @@ export function PageShell({
           <h1
             className={cn(
               'page-title',
-              compactTitle && 'short-title',
+              displayTitle && 'short-title',
               eyebrow ? 'mt-4' : undefined
             )}
           >
@@ -81,10 +81,7 @@ export function PageSection({
   spacing?: 'none' | 'default';
 }) {
   return (
-    <section
-      id={id}
-      className={cn('mx-auto max-w-6xl scroll-mt-24', spacing === 'default' && 'mt-16', className)}
-    >
+    <section id={id} className={cn('scroll-mt-24', spacing === 'default' && 'mt-16', className)}>
       {children}
     </section>
   );

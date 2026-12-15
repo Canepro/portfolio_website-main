@@ -67,13 +67,13 @@ function Walkthrough() {
   const step = steps[index];
 
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || last) return;
     const timer = window.setTimeout(() => {
       setIndex(index + 1);
       if (index + 1 === steps.length - 1) setPlaying(false);
     }, stepTime);
     return () => window.clearTimeout(timer);
-  }, [playing, index]);
+  }, [playing, index, last]);
 
   return (
     <>
@@ -91,7 +91,10 @@ function Walkthrough() {
           ))}
         </div>
         <div className={styles.copy}>
-          <div className="grid" aria-live="polite" aria-atomic="true">
+          <span className="sr-only" role="status" aria-atomic="true">
+            {step.title}. {step.evidence}. {step.detail}
+          </span>
+          <div className="grid" aria-hidden="true">
             {steps.map(item => (
               <div
                 key={item.label}
@@ -161,9 +164,8 @@ function Capture({ view, active }: { view: typeof grafana; active: boolean }) {
   const [x, y, w, h, width, height] = view.crop;
   return (
     <div className={styles.capture} inert={!active}>
-      <span aria-live="polite" className={styles.caption}>
-        <strong>{view.stat}</strong>
-        {view.detail}
+      <span className={styles.caption}>
+        <strong>{view.stat}</strong> {view.detail}
       </span>
       <a
         href={view.src}
@@ -171,7 +173,10 @@ function Capture({ view, active }: { view: typeof grafana; active: boolean }) {
         rel="noopener noreferrer"
         className="grid gap-5 group cursor-zoom-in"
       >
-        <span className="relative block overflow-hidden" style={{ aspectRatio: `${w} / ${h}` }}>
+        <span
+          className="relative block overflow-hidden rounded-sm bg-card"
+          style={{ aspectRatio: `${w} / ${h}` }}
+        >
           {active && (
             <Image
               key={view.src}
@@ -179,7 +184,7 @@ function Capture({ view, active }: { view: typeof grafana; active: boolean }) {
               alt={view.alt}
               width={width}
               height={height}
-              unoptimized
+              sizes="(max-width: 760px) 240vw, (max-width: 1200px) 140vw, 1900px"
               className="absolute max-w-none"
               style={{
                 width: `${(100 * width) / w}%`,
@@ -224,7 +229,10 @@ export default function Showcase({ project }: { project: 'PipelineHealer' | 'OKE
               : 'Recorded deployment'}
         </span>
       </div>
-      {/* Both views reserve their space. Mount only the selected full-resolution capture. */}
+      <span role="status" className="sr-only" aria-atomic="true">
+        {selected ? `${selected.stat}. ${selected.detail}` : 'Walkthrough ready'}
+      </span>
+      {/* Reserve both views' space. Load the screenshot only when selected. */}
       <div className={styles.panels}>
         {views.map(view =>
           view ? (

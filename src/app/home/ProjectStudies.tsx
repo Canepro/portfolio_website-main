@@ -154,7 +154,10 @@ export function LabStudy({ illustrationOnly }: StudyProps) {
             </g>
           </g>
         </svg>
-        <ol aria-label="Tool profiles for this command" className="font-mono text-xs sm:text-sm">
+        <ol
+          aria-label="Tool profiles loaded by labrig up k3s --with iac"
+          className="font-mono text-xs sm:text-sm"
+        >
           {profiles.map(({ name, y }) => (
             <li
               key={name}
