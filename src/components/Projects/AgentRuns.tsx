@@ -22,7 +22,8 @@ const runs = [
     headline: 'A pod kept restarting.',
     input: (
       <>
-        The crash report showed <code>OOMKilled</code> and exit code <code>137</code>.
+        Kubernetes reported an out-of-memory error (<code>OOMKilled</code>) and exit code{' '}
+        <code>137</code>.
       </>
     ),
     reply:
@@ -49,9 +50,8 @@ const runs = [
     image: '/images/agent-docs.webp',
     seconds: 94,
     headline: 'One log, seven sources.',
-    input: 'A separate question in the same room included a log file and no documentation links.',
-    reply:
-      'A second assistant read the attachment and cited seven official Rocket.Chat pages in its reply.',
+    input: 'The question included a log file and no documentation links.',
+    reply: 'A second assistant read the attachment and cited seven official Rocket.Chat pages.',
     action: 'See the source breakdown',
     details: (
       <>
@@ -84,7 +84,7 @@ export function AgentRuns() {
           <MessagesSquare size={18} className="text-ring" aria-hidden="true" />
           Rocket.Chat test room
         </span>
-        <span className="text-muted-foreground">Anonymised replies</span>
+        <span className="text-xs text-muted-foreground sm:text-sm">Real replies, summarised</span>
       </div>
       <div className="grid md:grid-cols-[39%_1fr] md:gap-8 md:py-7 lg:gap-14 lg:py-10">
         <div
@@ -99,7 +99,7 @@ export function AgentRuns() {
               variant="ghost"
               aria-pressed={run === item}
               onClick={() => select(item)}
-              className="group h-auto min-w-0 flex-col gap-2 whitespace-normal rounded-none border-b-2 border-transparent px-1 py-4 text-balance text-base font-semibold leading-tight tracking-tight text-muted-foreground hover:text-foreground focus-visible:ring-inset aria-pressed:border-ring aria-pressed:text-foreground md:flex-row md:justify-start md:border-b-0 md:border-r-2 md:py-3 md:pr-4 md:text-left md:text-lg lg:gap-5 lg:pr-7 lg:text-2xl"
+              className="group h-auto min-w-0 flex-col justify-start gap-2 whitespace-normal rounded-none border-b-2 border-transparent px-1 py-4 text-balance text-base font-semibold leading-tight tracking-tight text-muted-foreground hover:text-foreground focus-visible:ring-inset aria-pressed:border-ring aria-pressed:text-foreground md:flex-row md:justify-start md:border-b-0 md:border-r-2 md:py-3 md:pr-4 md:text-left md:text-lg lg:gap-5 lg:pr-7 lg:text-2xl"
             >
               <Image
                 src={item.image}
@@ -118,17 +118,29 @@ export function AgentRuns() {
           ))}
         </div>
         <div className="min-w-0 self-center py-6 md:py-0">
-          <div role="status" aria-atomic="true">
-            <p className="flex items-center gap-2 font-mono text-sm text-ring">
-              <Clock3 aria-hidden="true" size={16} />
-              Run time · {run.seconds} s
-            </p>
-            <p className="mt-3 text-balance text-[clamp(1.75rem,3.5vw,3.5rem)] font-bold leading-[1.05] tracking-[-.045em] [font-family:var(--font-display)]">
-              {run.headline}
-            </p>
-            <p className="mt-4 max-w-[55ch] leading-relaxed text-muted-foreground lg:text-lg">
-              {run.input} {run.reply}
-            </p>
+          {/* Stack both summaries so switching assistants keeps the next link in place. */}
+          <div role="status" aria-atomic="true" className="grid">
+            {runs.map(item => (
+              <div
+                key={item.name}
+                aria-hidden={item !== run}
+                className="col-start-1 row-start-1 aria-hidden:invisible"
+              >
+                <p className="flex items-center gap-2 font-mono text-sm text-ring">
+                  <Clock3 aria-hidden="true" size={16} />
+                  Reported run time · {item.seconds} s
+                </p>
+                <p className="mt-3 text-balance text-[clamp(1.75rem,3.5vw,3.5rem)] font-bold leading-[1.05] tracking-[-.045em] [font-family:var(--font-display)]">
+                  {item.headline}
+                </p>
+                <dl className="mt-5 grid max-w-[60ch] gap-y-1 leading-relaxed text-muted-foreground sm:grid-cols-[auto_1fr] sm:gap-x-5 sm:gap-y-3 lg:text-lg">
+                  <dt className="font-medium text-foreground">Input</dt>
+                  <dd>{item.input}</dd>
+                  <dt className="mt-2 font-medium text-foreground sm:mt-0">Reply</dt>
+                  <dd>{item.reply}</dd>
+                </dl>
+              </div>
+            ))}
           </div>
           <details key={run.name} className="group mt-2">
             <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 font-medium underline underline-offset-4 hover:text-ring [&::-webkit-details-marker]:hidden">

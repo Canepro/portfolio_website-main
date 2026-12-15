@@ -12,7 +12,7 @@ export const projects: Project[] = [
     featured: true,
     source: 'https://github.com/Canepro/agent-core',
     evidenceCaption:
-      'Each time comes from a single reply in the test workspace. It measures how long the assistant worked on the answer.',
+      'Two assistants answered separate questions in the same Rocket.Chat test room. Each used its own account.',
     year: '2026',
     id: 12,
   },

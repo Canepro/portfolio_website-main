@@ -81,8 +81,8 @@ function SelectedWork() {
             <ProjectLinks slug="agent-core" repo="agent-core" />
           </div>
           <p className="project-summary mt-0 max-w-[60ch]">
-            I built the engine that runs these two AI assistants in one Rocket.Chat room. Admins can
-            create each assistant in chat and choose its tools, model, rooms and daily budget.
+            I built Agent Core, the engine behind these two AI assistants in Rocket.Chat. Admins can
+            create assistants in chat and set their tools, rooms, models and daily budgets.
           </p>
         </div>
         <AgentRuns />
