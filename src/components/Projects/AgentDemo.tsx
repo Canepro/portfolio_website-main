@@ -25,8 +25,8 @@ const agents = [
     question: 'What changed in PipelineHealer v0.9.0?',
     progress: 'Reading the v0.9.0 release notes…',
     answer:
-      'PipelineHealer can now send failed fixes from GitHub Actions or Jenkins to a local Codex session.',
-    source: 'v0.9.0 release notes',
+      'If a fix fails, PipelineHealer can now hand it to a local Codex session and open a pull request.',
+    source: 'Release notes',
     href: 'https://github.com/Canepro/pipelinehealer/releases/tag/v0.9.0',
   },
   {
@@ -110,12 +110,15 @@ export function AgentDemo() {
           <span className="hidden sm:inline">Rocket.Chat · </span>Simulation
         </span>
       </div>
-      <div className="grid items-center gap-4 py-5 md:grid-cols-[1fr_46%] md:gap-8 md:py-9 lg:gap-14 lg:py-12">
+      <div className="grid items-center gap-2 py-4 md:grid-cols-[1fr_46%] md:gap-8 md:py-9 lg:gap-14 lg:py-12">
         <div className="mx-auto w-full max-w-[13rem] sm:max-w-[18rem] md:order-last md:max-w-none">
           <AgentPair docs={agent.name === 'Docs'} />
         </div>
         <div className="flex min-h-[20rem] min-w-0 flex-col items-start justify-center sm:min-h-[18rem]">
-          <div className="w-full" role="status" aria-atomic="true">
+          <div className="w-full">
+            <span role="status" className="sr-only">
+              {ready ? `${agent.name} is ready. ${message} ${agent.question}` : message}
+            </span>
             <p className="font-mono text-sm text-ring">#{agent.room}</p>
             {setup ? (
               <>
@@ -173,12 +176,12 @@ export function AgentDemo() {
               {agent.tool} access
             </button>
           )}
-          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1">
+          <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 sm:gap-x-5">
             <Button
               type="button"
               variant={setup || ready ? 'default' : 'ghost'}
               aria-disabled={reading}
-              className={`h-12 gap-3 rounded-md text-base font-semibold focus-visible:ring-offset-2 focus-visible:ring-offset-card ${setup || ready ? 'bg-ring px-5 text-background hover:bg-ring/90' : 'px-1 text-foreground'}`}
+              className={`h-12 gap-2 rounded-md sm:gap-3 text-sm font-semibold sm:text-base aria-disabled:cursor-wait aria-disabled:opacity-75 aria-disabled:hover:bg-transparent focus-visible:ring-offset-2 focus-visible:ring-offset-card ${setup || ready ? 'bg-ring px-5 text-background hover:bg-ring/90' : 'px-1 text-foreground'}`}
               onClick={advance}
             >
               {setup

@@ -6,7 +6,7 @@ export const projects: Project[] = [
     slug: 'agent-core',
     description:
       'Create and manage specialist AI assistants in Rocket.Chat with separate accounts, rooms, tools, models and spending limits.',
-    longDescription: `I wanted a team to be able to ask about a release or look up a feature without leaving Rocket.Chat. With Agent Core, an admin can [create an assistant in chat](https://github.com/Canepro/agent-core/blob/main/docs/using.md#creating-changing-and-removing-an-admin-agent), give it instructions and choose who can use it.
+    longDescription: `I built Agent Core to run several assistants in one Rocket.Chat workspace. An admin can [create an assistant in chat](https://github.com/Canepro/agent-core/blob/main/docs/using.md#creating-changing-and-removing-an-admin-agent), give it instructions and choose who can use it.
 
 In the example above, Releases reads GitHub releases and Docs searches the Rocket.Chat guide. Try turning off access before you create either assistant. Then ask the same question again.
 
@@ -18,7 +18,7 @@ I can change the model or instructions for one assistant while the other keeps a
 
 ## What I tested
 
-I ran two checks on separate branches. The [first run](https://github.com/Canepro/agent-core/actions/runs/49643792967) passed 2,759 tests. All [28 additional tests](https://github.com/Canepro/agent-core/actions/runs/49643719615) passed, including the browser and Docker checks.`,
+The [main test run](https://github.com/Canepro/agent-core/actions/runs/49643792967) passed 2,759 tests. In a separate run on another revision, all [28 additional tests](https://github.com/Canepro/agent-core/actions/runs/49643719615) passed, including the browser and Docker checks.`,
     image: '',
     tags: ['Rocket.Chat', 'TypeScript', 'Node.js', 'PostgreSQL', 'Mastra', 'AI agents'],
     category: 'Backend',
