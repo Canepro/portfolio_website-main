@@ -21,16 +21,17 @@ toggling.
 
 ## Selected work (manual)
 
-Follow the work link. Agent Core should appear first. Create both agents in
-the same room, then ask both questions. Check the release notes and thread
-guide links. Switch off GitHub access. Only Releases should lose its answer
-and source. Restore it and repeat for Docs. Start over and turn off a tool
-before creating the assistants. Check for the same result.
+Follow the work link. Agent Core should appear first. In Agent Core field notes,
+check that Kubernetes triage starts selected. Check the 12 s run time and expand
+the five suggested checks. Select Log research with the keyboard. Check the 94 s
+run time and expand the source breakdown. It should show five documentation
+pages and two developer pages. Switch back and confirm only the selected reply
+is visible. Neither view should contact a workspace.
 
-Follow the lab replay link. Check that the silent replay waits for
+Follow the lab replay link. Check that the separate silent replay waits for
 play, shows both console and thread tests, and can pause and seek. Read the
-transcript. Repeat the demo on the case study and check that the simulation
-sends nothing to a workspace. Search Work for `agent-core` and follow the
+transcript. Repeat both test room examples on the case study using touch.
+Search Work for `agent-core` and follow the
 result. Open the CV and check that both flagship projects link to their public
 sources.
 

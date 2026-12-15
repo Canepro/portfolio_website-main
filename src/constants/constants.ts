@@ -12,7 +12,7 @@ export const projects: Project[] = [
     featured: true,
     source: 'https://github.com/Canepro/agent-core',
     evidenceCaption:
-      'The demo uses scripted replies and public sources. It sends nothing to a workspace.',
+      'Each time comes from a single reply in the test workspace. It measures how long the assistant worked on the answer.',
     year: '2026',
     id: 12,
   },

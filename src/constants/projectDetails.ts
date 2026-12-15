@@ -3,7 +3,7 @@ import type { ProjectDetail } from '../types/project';
 export const projectDetails: Record<string, ProjectDetail> = {
   'agent-core': {
     slug: 'agent-core',
-    longDescription: `Two assistants can answer the same question in a Rocket.Chat thread. If I follow up with just one of them, I want it to remember its own answer.
+    longDescription: `In one Rocket.Chat test room, one assistant suggested how to investigate a pod that kept restarting. Another read a log and found seven documentation pages. They shared a room, but each needed its own tools and conversation history.
 
 I gave each assistant its own account and stored its history separately for each conversation in PostgreSQL. An admin can [create an assistant in chat](https://github.com/Canepro/agent-core/blob/main/docs/using.md#creating-changing-and-removing-an-admin-agent) and choose its model, rooms, tools and daily budget.
 

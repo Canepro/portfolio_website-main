@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { ArrowDown, ArrowRight, ArrowUpRight, MapPin } from 'lucide-react';
 import InteractiveV from '@/app/home/InteractiveV';
 import Showcase from '@/app/home/Showcase';
-import { AgentDemo } from '@/components/Projects/AgentDemo';
+import { AgentRuns } from '@/components/Projects/AgentRuns';
 import { buttonVariants } from '@/components/ui/button';
 import { certifications } from '@/constants/constants';
 import { profile } from '@/content/profile';
@@ -81,12 +81,11 @@ function SelectedWork() {
             <ProjectLinks slug="agent-core" repo="agent-core" />
           </div>
           <p className="project-summary mt-0 max-w-[60ch]">
-            I built Agent Core so admins can create specialist AI assistants inside Rocket.Chat.
-            Each assistant gets its own account, rooms, tools and daily budget. You can change one
-            while the others keep working.
+            I built the engine that runs these two AI assistants in one Rocket.Chat room. Admins can
+            create each assistant in chat and choose its tools, model, rooms and daily budget.
           </p>
         </div>
-        <AgentDemo />
+        <AgentRuns />
         <Link href="/projects/agent-core#lab" className="index-link mt-4 min-h-11">
           Watch the lab replay <ArrowUpRight aria-hidden="true" size={17} />
         </Link>

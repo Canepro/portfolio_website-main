@@ -63,8 +63,8 @@ function workflowStudy(slug?: string) {
       return {
         label: 'Agent Core in Rocket.Chat',
         art: <AgentPair />,
-        caption: '@releases · @docs',
-        steps: ['Create two agents', 'Ask both', 'Change one tool'],
+        caption: 'Two assistants in one Rocket.Chat test room',
+        steps: ['One engine', 'Five suggested checks', 'Seven sources'],
       };
     case 'codex-skills':
       return {
