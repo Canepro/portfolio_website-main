@@ -43,7 +43,7 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'en_GB',
     siteName: profile.name,
-    title: `${profile.name} | Site reliability and platform engineer.`,
+    title: `${profile.name} | Site reliability and platform engineer`,
     description:
       'I build automation that diagnoses failures, fixes what is safe, and leaves evidence for the rest.',
     images: [
@@ -57,7 +57,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: `${profile.name} | Site reliability and platform engineer.`,
+    title: `${profile.name} | Site reliability and platform engineer`,
     description:
       'I build automation that diagnoses failures, fixes what is safe, and leaves evidence for the rest.',
     images: ['/images/vincent-v.webp'],

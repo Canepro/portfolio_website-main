@@ -102,7 +102,7 @@ export default function Header() {
               ? 'border-b border-[color:var(--color-border)] py-5 text-2xl'
               : 'px-1 py-2 font-medium transition-colors',
             active
-              ? 'font-medium text-[color:var(--color-text-primary)]'
+              ? 'font-medium underline decoration-[color:var(--color-accent)] decoration-2 underline-offset-8'
               : 'hover:text-[color:var(--color-accent)]'
           )}
         >

@@ -24,8 +24,6 @@ const title = `${profile.name} | Site reliability and platform engineer`;
 export const metadata: Metadata = {
   title: { absolute: title },
   alternates: { canonical: '/' },
-  openGraph: { title, images: ['/images/vincent-v.webp'] },
-  twitter: { title, images: ['/images/vincent-v.webp'] },
 };
 
 function ProjectLinks({ slug, repo }: { slug: string; repo: string }) {
@@ -136,8 +134,8 @@ function SelectedWork() {
             agent-skills
           </ProjectTitle>
           <p className="project-summary mb-6">
-            I wrote reusable instructions for coding agents and tested what they did when a task
-            needed permission. Three failures came down to one sentence each.
+            I keep my coding agents’ instructions in one place. When I tested one skill, mira-mode,
+            three failures each came down to a single sentence.
           </p>
           <figure className="mt-auto">
             <div aria-hidden="true" className="flex h-10 gap-[1.1%]">
@@ -146,7 +144,13 @@ function SelectedWork() {
               ))}
             </div>
             <figcaption className="mt-3 text-sm text-muted-foreground">
-              First run · 19 passed, 3 failed out of 22 scenarios
+              <Link
+                className="underline underline-offset-4 hover:text-foreground"
+                href="/blog/2026-10-02-testing-a-skill-against-real-runs"
+              >
+                mira-mode test
+              </Link>{' '}
+              · 19 passed, 3 failed out of 22 scenarios
             </figcaption>
           </figure>
           <ProjectLinks slug="codex-skills" repo="agent-skills" />
@@ -205,14 +209,15 @@ function Experience() {
                   ?.filter(item => !item.href.includes('signalforge'))
                   .slice(0, 3)
                   .map(item => {
-                    const href = item.href.startsWith('/')
-                      ? item.href
-                      : safeExternalHref(item.href);
+                    const internal = item.href.startsWith('/');
+                    const href = internal ? item.href : safeExternalHref(item.href);
                     return href ? (
                       <Link
                         className="underline underline-offset-4 hover:text-foreground"
                         key={item.href}
                         href={href}
+                        target={internal ? undefined : '_blank'}
+                        rel={internal ? undefined : 'noopener noreferrer'}
                       >
                         {item.label}
                       </Link>
@@ -231,11 +236,11 @@ function Experience() {
             </div>
           ))}
           <p className="mt-4">
-            Earlier work includes{' '}
+            More work in{' '}
             <Link className="underline" href="/projects/signalforge">
               SignalForge
             </Link>{' '}
-            in the{' '}
+            and the{' '}
             <Link className="underline" href="/systems">
               platform archive
             </Link>

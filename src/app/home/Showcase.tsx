@@ -94,7 +94,7 @@ export default function Showcase({ project }: { project: 'PipelineHealer' | 'OKE
   const capture = pipeline ? (secondView ? null : dashboard) : secondView ? argo : grafana;
   return (
     <div className="overflow-hidden rounded-lg border border-border bg-card">
-      <div className="flex items-center justify-between gap-2 border-b border-border px-4 sm:px-6">
+      <div className="border-b border-border pl-4 pr-16 sm:pl-6 sm:pr-20">
         <div role="group" aria-label={`Recorded ${project} views`} className="flex gap-5">
           {labels.map((label, i) => (
             <button
@@ -108,43 +108,43 @@ export default function Showcase({ project }: { project: 'PipelineHealer' | 'OKE
             </button>
           ))}
         </div>
-        {capture && (
-          <a
-            href={capture.src}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Open full-size ${capture.label} capture in a new tab`}
-            title="Open full-size image"
-            className="grid size-9 place-items-center hover:text-[color:var(--color-accent)]"
-          >
-            <Maximize2 aria-hidden="true" size={17} />
-          </a>
-        )}
       </div>
       {capture ? (
-        <div
-          className={cn(
-            'relative overflow-hidden bg-black',
-            pipeline ? 'aspect-[7/5]' : 'aspect-video'
-          )}
+        <a
+          href={capture.src}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Open full-size ${capture.label} capture in a new tab`}
+          title="Open full-size image"
+          className="group relative block cursor-zoom-in focus-visible:outline-offset-[-2px]"
         >
-          <Image
-            key={capture.src}
-            src={capture.src}
-            alt={capture.alt}
-            fill
-            sizes={
-              pipeline
-                ? '(min-width: 1280px) 1360px, (min-width: 900px) 100vw, 195vw'
-                : '(min-width: 1280px) 780px, (min-width: 900px) 55vw, 100vw'
-            }
-            // Center the evidence column of the wide capture. The expand link keeps the full image.
+          <span className="absolute bottom-full right-3 grid size-11 place-items-center group-hover:text-[color:var(--color-accent)] group-focus-visible:text-[color:var(--color-accent)] sm:right-5">
+            <Maximize2 aria-hidden="true" size={17} />
+          </span>
+          <span
             className={cn(
-              'object-contain',
-              pipeline && 'origin-top -translate-x-[7.8%] scale-[1.95] object-top'
+              'relative block overflow-hidden bg-black',
+              pipeline ? 'aspect-[7/5]' : 'aspect-video'
             )}
-          />
-        </div>
+          >
+            <Image
+              key={capture.src}
+              src={capture.src}
+              alt={capture.alt}
+              fill
+              sizes={
+                pipeline
+                  ? '(min-width: 1280px) 1360px, (min-width: 900px) 100vw, 195vw'
+                  : '(min-width: 1280px) 780px, (min-width: 900px) 55vw, 100vw'
+              }
+              // Center the evidence column of the wide capture. The expand link keeps the full image.
+              className={cn(
+                'object-contain',
+                pipeline && 'origin-top -translate-x-[7.8%] scale-[1.95] object-top'
+              )}
+            />
+          </span>
+        </a>
       ) : (
         <Walkthrough />
       )}
