@@ -109,6 +109,19 @@ export default function InteractiveV() {
                 <stop offset=".32" stopColor="#ff6119" stopOpacity=".46" />
                 <stop offset="1" stopColor="#ff5100" stopOpacity="0" />
               </radialGradient>
+              <filter
+                id={`${id}-bloom`}
+                colorInterpolationFilters="sRGB"
+                x="-20%"
+                y="-20%"
+                width="140%"
+                height="140%"
+              >
+                <feGaussianBlur stdDeviation="22" />
+              </filter>
+              <filter id={`${id}-glow`} colorInterpolationFilters="sRGB">
+                <feDropShadow dx="0" dy="0" stdDeviation="6" floodColor="#ffb12c" />
+              </filter>
               <path
                 id={`${id}-inlay`}
                 d="M180 135 L298 427 M324 596 L536 157 Q538 151 547 148 L803 59"
@@ -125,8 +138,17 @@ export default function InteractiveV() {
                 fill={`url(#${id}-floor)`}
               />
               <g clipPath={`url(#${id}-steel)`}>
-                <use href={`#${id}-inlay`} className={styles.halo} />
-                <use href={`#${id}-inlay`} className={styles.filament} />
+                <g filter={`url(#${id}-bloom)`}>
+                  <use href={`#${id}-inlay`} stroke="#ff5100" strokeWidth="42" />
+                </g>
+                <g filter={`url(#${id}-glow)`}>
+                  <use
+                    href={`#${id}-inlay`}
+                    stroke="#fff4c9"
+                    strokeWidth="10"
+                    strokeLinecap="round"
+                  />
+                </g>
                 <g className={styles.fins}>
                   <Fins edges={leftFins} />
                   <Fins edges={rightFins} />
