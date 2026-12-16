@@ -104,7 +104,7 @@ async function submitForm(origin, fields) {
     method: 'POST',
     redirect: 'error',
     body: new URLSearchParams({ 'form-name': 'portfolio-contact', ...fields }),
-    signal: AbortSignal.timeout(10000),
+    signal: AbortSignal.timeout(6500),
   });
   // An unprocessed static file is not a submission receipt.
   if (!response.ok || /<form\b/i.test(await response.text())) {
@@ -134,7 +134,7 @@ export default async function handler(req, res) {
   if (name.length > 200 || email.length > 320 || message.length > 5000) {
     return res.status(400).json({ error: 'Message or contact details too long' });
   }
-  if (!isValidEmail(email.trim()) || /[\r\n]/.test(email)) {
+  if (!isValidEmail(email.trim()) || sanitizeText(email) !== email.trim() || /[\r\n]/.test(email)) {
     return res.status(400).json({ error: 'Invalid email' });
   }
 
@@ -165,7 +165,7 @@ export default async function handler(req, res) {
       await fetch(new URL('/api/metrics', base), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        signal: AbortSignal.timeout(1500),
+        signal: AbortSignal.timeout(1000),
         body: JSON.stringify({
           metric_type: 'contact_submission',
           metadata: { method: origin ? 'netlify' : 'email', timestamp: Date.now() },

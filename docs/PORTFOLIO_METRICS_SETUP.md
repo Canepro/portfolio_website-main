@@ -179,7 +179,7 @@ portfolio_engagement_metrics{type="project_views"}
 portfolio_engagement_metrics{type="contact_submissions"}
 ```
 
-### 3.5 Panel 3: Demo Performance Comparison
+### 3.4 Panel 3: Demo Performance Comparison
 
 **Configuration**:
 
@@ -198,7 +198,7 @@ portfolio_demo_clicks{demo_type="dashboard"}
 
 ## Step 4. Connect Google Analytics
 
-Set the production build variable `NEXT_PUBLIC_GA_ID` to the web stream measurement ID and rebuild. The tag only runs on the canonical HTTPS domain. Visitors can allow or decline cookies below the footer and change their choice later. The site never sends contact fields, query strings or fragments in its Google events.
+Set the production build variable `NEXT_PUBLIC_GA_ID` to the web stream measurement ID and rebuild. The tag only runs on the canonical HTTPS domain. Visitors can allow or decline cookies below the footer and change their choice later. The app reports the referring site and the current page path. It leaves contact fields, search strings and fragments out of the events it sends to Google.
 
 In Enhanced Measurement, disable page views on browser history changes, form interactions and site search. The app records route changes itself and reports a contact submission only after the server confirms acceptance. These settings avoid duplicate page views, unconfirmed submissions and search terms.
 
@@ -247,26 +247,9 @@ curl https://portfolio.canepro.me/api/metrics | grep portfolio_page_views
 
 ## 📊 Step 6: Dashboard Customization
 
-### 6.1 Recommended Dashboard Layout
+### 6.1 Recommended dashboard layout
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    Portfolio Analytics                       │
-├─────────────┬─────────────┬─────────────┬─────────────────┤
-│ Active      │ Page Views  │ Demo Clicks │ Performance     │
-│ Visitors    │ Today       │ Today       │ (Load Time)     │
-│             │             │             │                 │
-│    [#]      │    [#]      │    [#]      │    [###] ms     │
-└─────────────┴─────────────┴─────────────┴─────────────────┤
-├─────────────────────────────────────────────────────────────┤
-│           Engagement Timeline (24h)                        │
-│  [Time series showing page views, demo clicks, contacts]   │
-├─────────────────────────────────────────────────────────────┤
-│ Demo Performance     │ Geographic Distribution              │
-│ Chat: [##] clicks    │ Countries: [#]                      │
-│ Dashboard: [##]      │ Top: US, UK, CA                     │
-└─────────────────────┴─────────────────────────────────────┘
-```
+Group the page, project and contact counters together. Show page load time separately and label each series as local to the serving instance.
 
 ### 6.2 Dashboard Settings
 

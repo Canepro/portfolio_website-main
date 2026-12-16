@@ -117,7 +117,8 @@ export default function AppAnalytics() {
     <section aria-label="Google Analytics" className="border-t border-border text-sm">
       <div className="site-frame flex flex-wrap items-center justify-between gap-4 py-5">
         <p className="max-w-xl text-muted-foreground" id="analytics-purpose">
-          Allow Google Analytics cookies to count page visits and successful contact requests?
+          Allow Google Analytics cookies to measure visits, clicks, downloads, page speed and
+          successful contact requests? Your message stays private.
         </p>
         <div className="flex gap-2" role="group" aria-labelledby="analytics-purpose">
           {(['allow', 'decline'] as const).map(option => (

@@ -17,6 +17,15 @@ type TagWindow = Window & {
 let enabled = false;
 let configured = false;
 
+// Share a clean URL with automatic events, including after client-side navigation.
+function pageContext() {
+  const referrer = document.referrer;
+  return {
+    page_location: location.origin + location.pathname,
+    page_referrer: referrer && /^https?:/.test(referrer) ? new URL(referrer).origin : '',
+  };
+}
+
 export function setGoogleConsent(allow: boolean) {
   if (!googleId || enabled === allow) return;
   const browser = window as TagWindow;
@@ -53,14 +62,13 @@ export function setGoogleConsent(allow: boolean) {
     ad_personalization: 'denied',
   });
   browser.gtag('js', new Date());
+  browser.gtag('set', pageContext());
   browser.gtag('config', googleId, {
     // Disable automatic history views and form collection on the web stream as well.
     send_page_view: false,
     allow_google_signals: false,
     allow_ad_personalization_signals: false,
     cookie_domain: 'none',
-    page_location: location.origin + location.pathname,
-    page_referrer: '',
   });
   configured = true;
 }
@@ -70,12 +78,9 @@ export function googleEvent(name: string, parameters: Record<string, unknown>) {
   const browser = window as TagWindow;
   if (!browser.gtag) return false;
   try {
-    browser.gtag('event', name, {
-      ...parameters,
-      // Search terms and fragments must stay out of analytics.
-      page_location: location.origin + location.pathname,
-      page_referrer: '',
-    });
+    const page = pageContext();
+    if (name === 'page_view') browser.gtag('set', page);
+    browser.gtag('event', name, { ...parameters, ...page });
     return true;
   } catch {
     // A blocked tag must not turn successful contact delivery into an error.

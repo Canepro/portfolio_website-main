@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 
-type FormStatus = 'idle' | 'loading' | 'success' | 'error';
+type FormStatus = 'idle' | 'loading' | 'success' | 'error' | 'invalid' | 'busy';
 
 interface ContactForm {
   name: string;
@@ -25,13 +25,14 @@ export default function ContactClient() {
   const statusRef = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
-    if (status === 'error' || status === 'success') {
+    if (status !== 'idle' && status !== 'loading') {
       statusRef.current?.focus();
     }
   }, [status]);
 
   const onChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
+    if (status !== 'idle') setStatus('idle');
     setForm(f => ({ ...f, [name]: value }));
   };
 
@@ -45,6 +46,10 @@ export default function ContactClient() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
       });
+      if (res.status === 400 || res.status === 429) {
+        setStatus(res.status === 400 ? 'invalid' : 'busy');
+        return;
+      }
       if (!res.ok || (await res.json()).ok !== true) throw new Error('Failed');
       setStatus('success');
       setForm({ name: '', email: '', message: '' });
@@ -161,14 +166,17 @@ export default function ContactClient() {
                 Thanks. Your message has been received.
               </p>
             ) : null}
-            {status === 'error' ? (
+            {status === 'error' || status === 'invalid' || status === 'busy' ? (
               <p
                 ref={statusRef}
                 tabIndex={-1}
                 role="alert"
                 className="text-sm text-destructive outline-none"
               >
-                Delivery is unconfirmed. Your message is still here. Copy it and{' '}
+                {status === 'invalid' && 'Check your name, email address and message, or '}
+                {status === 'busy' && 'Too many attempts. Try again in a minute or '}
+                {status === 'error' &&
+                  'Delivery is unconfirmed. Your message is still here. Copy it and '}
                 <a className="underline underline-offset-4" href={`mailto:${profile.email}`}>
                   email Vincent directly
                 </a>

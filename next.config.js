@@ -5,7 +5,9 @@ module.exports = {
   // Netlify provides an immutable, deploy-specific URL at build time.
   env: {
     NETLIFY_FORM_ORIGIN:
-      process.env.NETLIFY === 'true' ? new URL(process.env.DEPLOY_URL).origin : '',
+      process.env.NETLIFY === 'true' && process.env.DEPLOY_URL
+        ? new URL(process.env.DEPLOY_URL).origin
+        : '',
   },
   async headers() {
     return [
