@@ -42,6 +42,8 @@ jobs:
         run: bun run typecheck
       - name: Lint
         run: bun run lint
+      - name: Contact delivery and analytics
+        run: bun run test:delivery
       - name: Smoke bot contracts
         run: bun run smoke:ui:contracts
       - name: Build

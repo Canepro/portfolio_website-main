@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Portfolio contact form</title>
+  </head>
+  <body>
+    <!-- Netlify discovers fields in static HTML at build time. The visible form is on /contact. -->
+    <form name="portfolio-contact" method="post" data-netlify="true" hidden>
+      <input type="hidden" name="form-name" value="portfolio-contact" />
+      <input name="name" />
+      <input name="email" type="email" />
+      <textarea name="message"></textarea>
+    </form>
+    <a href="/contact">Contact Vincent</a>
+  </body>
+</html>

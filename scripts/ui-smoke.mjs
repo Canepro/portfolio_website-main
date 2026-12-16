@@ -71,7 +71,9 @@ try {
         const request = route.request();
         if (
           (new URL(request.url()).origin === origin.origin &&
-            new URL(request.url()).pathname === '/api/contact' &&
+            ['/api/contact', '/__forms', '/__forms.html'].includes(
+              new URL(request.url()).pathname
+            ) &&
             !['GET', 'HEAD'].includes(request.method())) ||
           (request.isNavigationRequest() &&
             request.frame().parentFrame() === null &&

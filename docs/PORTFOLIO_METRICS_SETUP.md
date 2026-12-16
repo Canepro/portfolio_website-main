@@ -2,90 +2,17 @@
 
 > **Complete step-by-step guide to set up portfolio metrics monitoring in Grafana**
 
-## 📋 Overview
+## Step 1. Check the two data sources
 
-This guide walks you through setting up comprehensive portfolio analytics that feed into your Grafana dashboard, creating a meta-demonstration of your DevOps monitoring expertise. Visitors will see their engagement tracked in real-time while browsing your portfolio!
+The site sends events to `/api/metrics` for local counters. Each function instance starts at zero. Use these numbers to check event handling. They cannot give reliable daily totals.
 
-### 🎯 What You'll Build
+Google Analytics collects browser events separately on the public domain after opt-in. Read those reports in the GA4 property. The public exporter never generates Google figures or needs access to the Google account.
 
-- **Custom Metrics API**: Portfolio analytics endpoint at `/api/metrics`
-- **Dual Analytics**: Google Analytics + custom metrics collection
-- **Real-time Tracking**: Page views, demo clicks, performance metrics
-- **Grafana Cloud Dashboard**: 5-panel portfolio monitoring dashboard (free tier!)
-- **Lightweight Alloy**: No need to manage Prometheus infrastructure
-- **Live Meta-Demo**: Your portfolio demonstrates monitoring while visitors explore it
-
-### ☁️ Why Grafana Cloud?
-
-**✅ Zero Infrastructure**: No Prometheus servers to manage  
-**✅ Free Tier**: 10,000 metrics series + 14 days retention  
-**✅ Global Access**: Access your dashboard from anywhere  
-**✅ Built-in HA**: Grafana handles redundancy and scaling  
-**✅ Professional**: Cloud-native approach impresses interviewers
-
-### 🔗 Grafana Instances (Important Distinction)
-
-- **Portfolio Site Monitoring**: `https://canepro.grafana.net/` _(New - for this integration)_
-- **Enterprise Kubernetes Project**: `https://grafana.canepro.me/` _(Existing - stays unchanged)_
-
----
-
-## 🚀 Step 1: Deploy the Code Changes
-
-### 1.1 Verify Current Implementation
-
-Your portfolio now includes these new files/changes:
-
-✅ **New Files**:
-
-- `src/lib/analytics.ts` - Enhanced analytics service
-- `src/lib/ga-bridge.js` - Google Analytics to Prometheus bridge
-- `src/pages/api/metrics.js` - Custom metrics API endpoint
-
-✅ **Updated Files**:
-
-- `src/pages/_app.tsx` - Page view tracking
-- `src/components/Projects/ProjectCard.tsx` - Demo click tracking
-- `src/pages/projects/[slug].tsx` - Project view tracking
-- `src/pages/api/contact.js` - Contact form tracking
-- `docs/DEPLOYMENT.md` - Updated documentation
-
-### 1.2 Deploy to Production
-
-```bash
-# 1. Commit all changes
-git add .
-git commit -m "Add portfolio metrics → Grafana integration"
-
-# 2. Push to main (triggers Netlify auto-deploy)
-git push origin main
-
-# 3. Verify deployment at https://portfolio.canepro.me
+```sh
+curl -fsS https://portfolio.canepro.me/api/metrics
 ```
 
-### 1.3 Test the Metrics Endpoint
-
-```bash
-# Test locally first (if running dev server)
-curl http://localhost:3000/api/metrics
-
-# Test production endpoint
-curl https://portfolio.canepro.me/api/metrics
-```
-
-**Expected Output**: Prometheus-formatted metrics like:
-
-```
-# HELP portfolio_page_views_total Total number of page views
-# TYPE portfolio_page_views_total counter
-portfolio_page_views_total 0
-
-# HELP ga4_active_users Currently active users from GA4
-# TYPE ga4_active_users gauge
-ga4_active_users 8
-```
-
----
+Look for `portfolio_page_views_total` and `portfolio_engagement_metrics` in the response.
 
 ## ☁️ Step 2: Set Up Grafana Cloud + Alloy
 
@@ -242,44 +169,17 @@ Open your Grafana Cloud URL (from Step 2.1): `https://yourname123.grafana.net/`
 2. **Add Panel** → Select "Time series" or "Stat"
 3. **Data Source**: Should auto-select "Prometheus" (your cloud instance)
 
-### 3.3 Panel 1: Real-time Visitors
+### 3.3 Page views and project visits
 
-**Configuration**:
-
-- **Panel Title**: "Active Visitors"
-- **Panel Type**: Stat
-- **Query**: `ga4_active_users`
-- **Refresh**: 30s
-- **Value Options**: Show current value with color coding
-
-**PromQL Query**:
+Use these counters to see activity in the serving instance.
 
 ```promql
-ga4_active_users
-```
-
-### 3.4 Panel 2: Portfolio Engagement
-
-**Configuration**:
-
-- **Panel Title**: "Daily Engagement"
-- **Panel Type**: Time series
-- **Time Range**: Last 24 hours
-
-**PromQL Queries** (add multiple queries):
-
-```promql
-# Query A: Page views
-ga4_daily_page_views
-
-# Query B: Demo clicks
-sum(portfolio_demo_clicks)
-
-# Query C: Contact submissions
+portfolio_page_views
+portfolio_engagement_metrics{type="project_views"}
 portfolio_engagement_metrics{type="contact_submissions"}
 ```
 
-### 3.5 Panel 3: Demo Performance Comparison
+### 3.4 Panel 3: Demo Performance Comparison
 
 **Configuration**:
 
@@ -296,101 +196,13 @@ portfolio_demo_clicks{demo_type="chat"}
 portfolio_demo_clicks{demo_type="dashboard"}
 ```
 
-### 3.6 Panel 4: Site Performance Metrics
+## Step 4. Connect Google Analytics
 
-**Configuration**:
+Set the production build variable `NEXT_PUBLIC_GA_ID` to the web stream measurement ID and rebuild. The tag only runs on the canonical HTTPS domain. Visitors can allow or decline cookies below the footer and change their choice later. The app reports the referring site and the current page path. It leaves contact fields, search strings and fragments out of the events it sends to Google.
 
-- **Panel Title**: "Portfolio Performance"
-- **Panel Type**: Gauge
-- **Thresholds**: Green < 1000ms, Yellow < 2000ms, Red > 2000ms
+In Enhanced Measurement, disable page views on browser history changes, form interactions and site search. The app records route changes itself and reports a contact submission only after the server confirms acceptance. These settings avoid duplicate page views, unconfirmed submissions and search terms.
 
-**PromQL Queries**:
-
-```promql
-# Page load time
-ga4_performance_metrics{metric="page_load_time"}
-
-# First Contentful Paint
-ga4_performance_metrics{metric="first_contentful_paint"}
-```
-
-### 3.7 Panel 5: Geographic Distribution
-
-**Configuration**:
-
-- **Panel Title**: "Global Reach"
-- **Panel Type**: Stat
-
-**PromQL Query**:
-
-```promql
-ga4_unique_countries
-```
-
----
-
-## ⚙️ Step 4: Advanced Configuration (Optional)
-
-### 4.1 Enable Real Google Analytics Integration
-
-**Prerequisites**:
-
-1. Google Analytics 4 property set up
-2. Google Cloud Project with Analytics Data API enabled
-3. Service account with Analytics Data API access
-
-**Setup**:
-
-1. **Install GA4 API dependencies**:
-
-   ```bash
-   bun add @google-analytics/data
-   ```
-
-2. **Set environment variables** (in Netlify):
-
-   ```bash
-   GA_PROPERTY_ID=123456789
-   GA_CREDENTIALS=/path/to/service-account.json
-   ```
-
-3. **Update the GA bridge**: Edit `src/lib/ga-bridge.js` to use real GA4 API calls instead of sample data.
-
-### 4.2 Dashboard Variables (Dynamic Filtering)
-
-**Create Variables** in Grafana:
-
-1. **time_range**: Interval variable (5m,15m,1h,6h,24h,7d)
-2. **page_filter**: Query variable → `label_values(portfolio_page_views, page)`
-3. **demo_type**: Query variable → `label_values(portfolio_demo_clicks, demo_type)`
-
-### 4.3 Alerting Rules
-
-**Create alerts** for important metrics:
-
-```yaml
-# High page load time alert
-- alert: HighPortfolioPageLoad
-  expr: ga4_performance_metrics{metric="page_load_time"} > 5000
-  for: 2m
-  labels:
-    severity: warning
-  annotations:
-    summary: 'Portfolio page load time high'
-    description: 'Load time: {{ $value }}ms'
-
-# Low engagement alert
-- alert: LowPortfolioEngagement
-  expr: rate(portfolio_demo_clicks_total[1h]) < 0.01
-  for: 30m
-  labels:
-    severity: info
-  annotations:
-    summary: 'Portfolio engagement low'
-    description: 'Demo clicks below expected rate'
-```
-
----
+Check a fresh private window before opting in. There should be no Google tag request. Select Allow, visit another page and verify the page views in Realtime. Select Decline and confirm subsequent visits stop generating Google requests. Check local counters separately.
 
 ## 🧪 Step 5: Testing & Validation
 
@@ -435,26 +247,9 @@ curl https://portfolio.canepro.me/api/metrics | grep portfolio_page_views
 
 ## 📊 Step 6: Dashboard Customization
 
-### 6.1 Recommended Dashboard Layout
+### 6.1 Recommended dashboard layout
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    Portfolio Analytics                       │
-├─────────────┬─────────────┬─────────────┬─────────────────┤
-│ Active      │ Page Views  │ Demo Clicks │ Performance     │
-│ Visitors    │ Today       │ Today       │ (Load Time)     │
-│             │             │             │                 │
-│    [#]      │    [#]      │    [#]      │    [###] ms     │
-└─────────────┴─────────────┴─────────────┴─────────────────┤
-├─────────────────────────────────────────────────────────────┤
-│           Engagement Timeline (24h)                        │
-│  [Time series showing page views, demo clicks, contacts]   │
-├─────────────────────────────────────────────────────────────┤
-│ Demo Performance     │ Geographic Distribution              │
-│ Chat: [##] clicks    │ Countries: [#]                      │
-│ Dashboard: [##]      │ Top: US, UK, CA                     │
-└─────────────────────┴─────────────────────────────────────┘
-```
+Group the page, project and contact counters together. Show page load time separately and label each series as local to the serving instance.
 
 ### 6.2 Dashboard Settings
 
@@ -570,7 +365,7 @@ curl -I https://portfolio.canepro.me/api/metrics
 **Solutions**:
 
 1. Check browser console for JavaScript errors
-2. Verify Google Analytics is loaded: `typeof gtag === 'function'`
+2. Check Google Analytics Realtime after opting in on the public domain
 3. Look for network requests to `/api/metrics` in dev tools
 4. Test with different browsers/devices
 

@@ -22,9 +22,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           {children}
         </main>
         <Footer />
+        <AppAnalytics />
       </div>
-
-      <AppAnalytics />
     </div>
   );
 }
