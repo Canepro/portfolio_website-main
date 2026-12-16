@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { ArrowUpRight, Mail, Menu, X } from 'lucide-react';
 import SimpleThemeToggle from '@/components/ThemeToggle/SimpleThemeToggle';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -21,9 +21,11 @@ export default function Header() {
   const barRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLButtonElement>(null);
+
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
+
   useEffect(() => {
     const media = window.matchMedia('(min-width: 768px)');
     const closeOnDesktop = () => {
@@ -32,6 +34,7 @@ export default function Header() {
     media.addEventListener('change', closeOnDesktop);
     return () => media.removeEventListener('change', closeOnDesktop);
   }, []);
+
   useEffect(() => {
     if (!open || !panelRef.current) return;
     const panel = panelRef.current;
@@ -84,6 +87,7 @@ export default function Header() {
       opener?.focus();
     };
   }, [open]);
+
   const links = (mobile = false) =>
     nav.map(item => {
       const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -96,39 +100,55 @@ export default function Header() {
           className={cn(
             mobile
               ? 'border-b border-[color:var(--color-border)] py-5 text-2xl'
-              : 'px-2 py-3 text-sm',
+              : 'px-1 py-2 font-medium transition-colors',
             active
-              ? 'text-[color:var(--color-text-primary)] underline decoration-[color:var(--color-accent)] underline-offset-8'
-              : 'text-[color:var(--color-text-secondary)] hover:underline underline-offset-8'
+              ? 'font-medium underline decoration-[color:var(--color-accent)] decoration-2 underline-offset-8'
+              : 'hover:text-[color:var(--color-accent)]'
           )}
         >
           {item.label}
         </Link>
       );
     });
+
   return (
-    <header className="sticky top-0 z-50 border-b border-[color:var(--color-border)] bg-[color:var(--color-bg-primary)]">
-      <div
-        ref={barRef}
-        className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6 md:px-10"
-      >
-        <Link href="/" className="text-base font-medium tracking-tight">
-          {profile.name}
+    <header className="sticky top-0 z-50 bg-background">
+      <div ref={barRef} className="site-frame flex h-16 items-center justify-between gap-3 md:h-20">
+        <Link href="/" className="inline-flex min-h-11 items-center" aria-label={profile.name}>
+          <svg aria-hidden="true" viewBox="0 0 70 28" fill="currentColor" className="w-12 md:w-14">
+            <path d="M0 0h9l7 18-6 7.5zM11 28 33 0h10L21 28zM36 12l8-10v14l-8 10zm1 16L59 0h10L47 28zM61 12l8-10v26h-8z" />
+          </svg>
         </Link>
-        <div className="flex items-center gap-1 sm:gap-4">
-          <nav className="hidden gap-5 md:flex" aria-label="Primary">
+
+        <div className="flex items-center gap-1 sm:gap-3">
+          <nav className="hidden items-center mr-3 gap-4 md:flex lg:gap-8" aria-label="Primary">
             {links()}
+            <a
+              href="/cv/Vincent-Mogah-CV.pdf"
+              download
+              className="inline-flex items-center gap-1 py-2 font-medium hover:text-[color:var(--color-accent)]"
+            >
+              Download CV <ArrowUpRight aria-hidden="true" size={18} />
+            </a>
           </nav>
-          <Button asChild variant="outline" size="sm" className="shrink-0">
-            <a href="mailto:vincentmogah@outlook.com">Email Vincent</a>
-          </Button>
-          <SimpleThemeToggle />
+
+          <a
+            href={`mailto:${profile.email}`}
+            aria-label="Email Vincent"
+            title="Email Vincent"
+            className="grid size-11 shrink-0 place-items-center hover:text-[color:var(--color-accent)]"
+          >
+            <Mail aria-hidden="true" size={20} strokeWidth={1.6} />
+          </a>
+
+          <SimpleThemeToggle className="h-11 w-11 rounded-md border-transparent bg-transparent text-foreground hover:bg-secondary [&_svg]:size-5" />
+
           <Button
             ref={openerRef}
             type="button"
             variant="ghost"
             size="icon"
-            className="hover:bg-[color:var(--color-bg-secondary)] md:hidden"
+            className="h-11 w-11 rounded-md hover:bg-[color:var(--color-bg-secondary)] md:hidden"
             aria-label="Open menu"
             aria-controls="mobile-menu"
             aria-expanded={open}
@@ -138,9 +158,10 @@ export default function Header() {
           </Button>
         </div>
       </div>
+
       {open ? (
         <div className="fixed inset-0 z-50 md:hidden">
-          <div className="absolute inset-0 bg-black/60" onClick={() => setOpen(false)} />
+          <div className="absolute inset-0 bg-black/70" onClick={() => setOpen(false)} />
           <div
             ref={panelRef}
             id="mobile-menu"
@@ -166,6 +187,14 @@ export default function Header() {
             </div>
             <nav aria-label="Mobile" className="mt-7 flex flex-col">
               {links(true)}
+              <a
+                href="/cv/Vincent-Mogah-CV.pdf"
+                download
+                onClick={() => setOpen(false)}
+                className="border-b border-[color:var(--color-border)] py-5 text-2xl text-[color:var(--color-text-secondary)]"
+              >
+                Download CV
+              </a>
             </nav>
             <Link
               href="/systems"
@@ -175,7 +204,7 @@ export default function Header() {
               Platform archive
             </Link>
             <p className="mt-auto text-sm text-[color:var(--color-text-secondary)]">
-              Agent workflows and platform reliability.
+              Site reliability and guarded automation.
             </p>
           </div>
         </div>

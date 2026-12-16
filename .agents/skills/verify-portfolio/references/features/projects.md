@@ -2,11 +2,13 @@
 
 ## Reach
 
-Open `/projects`, then select a case-study link.
+Open `/projects?category=Frontend&q=agent-core`. The Frontend filter excludes Agent Core.
 
 ## Drive
 
-Click the first `main a[href^="/projects/"]`; require `/projects/<slug>` and `main h1`.
+Check for `No projects found`. Click `Clear filters` and confirm the URL returns
+to `/projects` and the Agent Core link reappears. From the project index,
+click the first `main a[href^="/projects/"]` and check for `/projects/<slug>` and `main h1`.
 
 ## Observable success
 

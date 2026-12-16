@@ -28,11 +28,7 @@ const SimpleThemeToggle: React.FC<SimpleThemeToggleProps> = ({ className }) => {
     } catch {
       savedTheme = null;
     }
-    const prefersDark =
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const shouldUseDark = savedTheme ? savedTheme === 'dark' : prefersDark;
+    const shouldUseDark = savedTheme !== 'light';
     root.classList.toggle('dark', shouldUseDark);
     root.classList.toggle('light-theme', !shouldUseDark);
     setIsDark(shouldUseDark);

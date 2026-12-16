@@ -1,6 +1,7 @@
 export const profile = {
   name: 'Vincent Mogah',
-  headline: 'Agent Systems Engineer | Platform Reliability | CI and Infrastructure Automation',
+  headline:
+    'Site Reliability & Platform Engineer | Guarded Automation | Kubernetes & Observability',
   location: 'Glasgow, UK',
   email: 'vincentmogah@outlook.com',
   links: {
@@ -9,8 +10,8 @@ export const profile = {
     twitter: 'https://twitter.com/Canepro',
   },
   summary: [
-    'I build agent systems for engineering and operations.',
-    'Each tool keeps the evidence behind a decision and limits what it may change.',
-    'My public work covers portable agent workflows, CI remediation, Kubernetes, and observability.',
+    'Site reliability and platform engineer.',
+    'I build automation that diagnoses failures, fixes what is safe, and leaves evidence for the rest.',
+    'My public work covers guarded CI remediation, Kubernetes observability and GitOps on OKE, and verified agent workflows.',
   ],
 } as const;

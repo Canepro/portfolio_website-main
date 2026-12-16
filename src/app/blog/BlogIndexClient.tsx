@@ -1,5 +1,6 @@
 'use client';
 
+import { ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -19,8 +20,7 @@ export default function BlogIndexClient({
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const activeTag = searchParams?.get('tag') ?? 'all';
-  const [selectedTag, setSelectedTag] = useState(activeTag);
+  const [selectedTag, setSelectedTag] = useState('all');
 
   useEffect(() => {
     setSelectedTag(searchParams?.get('tag') ?? 'all');
@@ -41,13 +41,13 @@ export default function BlogIndexClient({
 
   return (
     <PageShell
-      width="narrow"
+      displayTitle
       title="Writing"
       description="Implementation notes, engineering decisions, and things that broke along the way."
       back={{ href: '/', label: 'Back home' }}
     >
       {tags.length > 0 ? (
-        <div className="mt-8 flex flex-wrap items-center gap-4 border-b border-[color:var(--color-border)] pb-6">
+        <div className="mt-8 flex flex-wrap items-center gap-4">
           <label htmlFor="writing-topic" className="text-sm">
             Topic
           </label>
@@ -55,7 +55,7 @@ export default function BlogIndexClient({
             id="writing-topic"
             value={selectedTag}
             onChange={e => setTag(e.target.value)}
-            className="max-w-full rounded border border-input bg-background px-3 py-2 text-sm"
+            className="min-h-11 max-w-full rounded border border-input bg-background px-3 py-2 text-sm"
           >
             <option value="all">All writing ({posts.length})</option>
             {tags.map(({ tag, count }) => (
@@ -73,7 +73,7 @@ export default function BlogIndexClient({
         </div>
       ) : null}
 
-      <div className="mt-10 space-y-4">
+      <div className="mt-6">
         {filteredPosts.length === 0 ? (
           <SectionCard hover={false}>
             <p className="text-[color:var(--color-text-secondary)]">
@@ -89,34 +89,36 @@ export default function BlogIndexClient({
           </SectionCard>
         ) : (
           filteredPosts.map(p => (
-            <SectionCard key={p.slug} padding="md">
-              <div className="space-y-2">
-                <h2 className="text-2xl font-medium tracking-tight">
+            <article
+              key={p.slug}
+              className="group relative grid items-baseline gap-2 border-t border-border py-7 md:grid-cols-[9rem_1fr_auto] md:gap-6 lg:py-10"
+            >
+              <time className="font-mono text-sm text-muted-foreground" dateTime={p.date}>
+                {p.date}
+              </time>
+              <div className="max-w-3xl">
+                <h2 className="story-title">
                   <Link
                     href={`/blog/${encodeURIComponent(p.slug)}`}
-                    className="underline-offset-4 hover:underline"
+                    className="after:absolute after:inset-0 group-hover:underline"
                   >
                     {p.title}
                   </Link>
                 </h2>
-                <time
-                  className="block font-mono text-sm font-medium leading-6 text-[color:var(--color-text-primary)] opacity-80"
-                  dateTime={p.date}
-                >
-                  {p.date}
-                </time>
+                {p.description && (
+                  <p className="mt-3 max-w-[65ch] leading-7 text-muted-foreground">
+                    {p.description}
+                  </p>
+                )}
+                {!!p.tags?.length && (
+                  <p className="mt-3 text-sm font-medium leading-6">{p.tags.join(' · ')}</p>
+                )}
               </div>
-              {p.description ? (
-                <p className="mt-3 text-base leading-7 text-[color:var(--color-text-secondary)]">
-                  {p.description}
-                </p>
-              ) : null}
-              {p.tags && p.tags.length ? (
-                <p className="mt-3 text-sm font-medium leading-6 text-[color:var(--color-text-primary)] opacity-80">
-                  {p.tags.join(' · ')}
-                </p>
-              ) : null}
-            </SectionCard>
+              <ArrowUpRight
+                className="absolute right-0 top-6 text-ring motion-safe:transition-transform motion-safe:group-hover:translate-x-1 md:static"
+                aria-hidden="true"
+              />
+            </article>
           ))
         )}
       </div>

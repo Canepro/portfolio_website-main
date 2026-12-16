@@ -11,6 +11,8 @@ import { SectionCard } from '@/components/layout/SectionCard';
 import { SectionLabel } from '@/components/layout/SectionLabel';
 import { Button } from '@/components/ui/button';
 import { projectDetails } from '@/constants/projectDetails';
+import { AgentRecording } from '@/components/Projects/AgentRecording';
+import { AgentRuns } from '@/components/Projects/AgentRuns';
 import { WorkflowFigure } from '@/components/Projects/ProjectPreviewCard';
 import { proseClasses } from '@/lib/prose';
 import { safeExternalHref } from '@/lib/url';
@@ -70,7 +72,9 @@ export default function ProjectDetailClient({ project, slug }: { project: Projec
         </p>
       ) : null}
       <figure className="mt-10">
-        {heroSrc ? (
+        {slug === 'agent-core' ? (
+          <AgentRuns />
+        ) : heroSrc ? (
           <div className="relative aspect-video bg-[color:var(--color-bg-secondary)]">
             <ProjectMedia
               src={heroSrc}
@@ -79,16 +83,12 @@ export default function ProjectDetailClient({ project, slug }: { project: Projec
               priority
               poster={project.image}
               fit={heroFit}
-              sizes="(max-width: 1200px) 100vw, 1120px"
+              sizes="(max-width: 1408px) 100vw, 1296px"
               className="object-contain"
             />
           </div>
         ) : (
-          <WorkflowFigure
-            label={
-              project.slug === 'codex-skills' ? 'codex-skills / procedure library' : project.title
-            }
-          />
+          <WorkflowFigure slug={project.slug} label={project.title} />
         )}
         <figcaption className="mt-3 max-w-3xl text-sm leading-6 text-[color:var(--color-text-secondary)]">
           {project.evidenceCaption ||
@@ -101,6 +101,8 @@ export default function ProjectDetailClient({ project, slug }: { project: Projec
           {project.tags.join(' · ')}
         </p>
       ) : null}
+
+      {slug === 'agent-core' && <AgentRecording />}
 
       {showToc ? (
         <nav

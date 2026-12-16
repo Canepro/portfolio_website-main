@@ -1,0 +1,14 @@
+@media (prefers-reduced-motion: no-preference) {
+  [data-powered='true'] .model path {
+    animation: conduct 900ms ease-out backwards;
+  }
+}
+@keyframes conduct {
+  0% {
+    opacity: 0;
+  }
+  24% {
+    opacity: 1;
+    stroke: #ffdf8a;
+  }
+}

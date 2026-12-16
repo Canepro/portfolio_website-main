@@ -9,3 +9,6 @@
 public/** linguist-vendored
 scripts/** linguist-vendored
 __snapshots__/** linguist-vendored
+
+# Preserve the exported CV byte for byte, including the PDF cross-reference table.
+public/cv/*.pdf binary

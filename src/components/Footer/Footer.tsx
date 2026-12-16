@@ -7,7 +7,7 @@ export default function Footer() {
   const linkedin = safeExternalHref(profile.links.linkedin);
   return (
     <footer className="border-t border-[color:var(--color-border)]">
-      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-10 text-sm md:flex-row md:items-center md:justify-between md:px-10">
+      <div className="site-frame flex flex-col gap-6 py-10 text-sm md:flex-row md:items-center md:justify-between">
         <p className="text-[color:var(--color-text-secondary)]">
           © {new Date().getFullYear()} {profile.name}
         </p>

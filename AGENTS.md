@@ -55,10 +55,10 @@ The codebase uses Tailwind utilities (primary) with theme tokens in `src/styles/
 
 ### Design System
 
-- **Fonts**: IBM Plex Sans (body) + IBM Plex Mono (code) via `next/font` — CSS vars `--font-sans`, `--font-mono`.
-- **Accent color**: sky-500 (`#0EA5E9`) on dark, sky-700 (`#0369A1`) on light. Defined as `--primary` with the `--color-accent` alias in `src/styles/globals.css`; the shadcn `--accent` token is a separate surface token. Use `--color-accent` for CTAs, active states, focus rings, link colors, and tag badges.
-- **Dark theme**: charcoal/ink (`#0F1115` base). No neon, no purple/cyan haze gradients. Background radials are subtle and desaturated.
-- **UI primitives** (`src/components/ui/*`): `Button` (CVA), `Badge` (including `tech` variant for skill/tag chips), `Card` (rounded-2xl, hover transition), `Input` (semantic `ring` focus token, sky in each theme). Use these instead of hand-rolling markup.
+- **Fonts** use Geist for display, IBM Plex Sans for body text and IBM Plex Mono for code. Use the local `--font-display`, `--font-sans` and `--font-mono` variables.
+- **Accent and focus** use `--ring` (`--color-accent`) in `src/styles/globals.css`. The orange is `#FF6D29` on dark and `#AE3809` on light. Use the neutral `--primary` pair for primary actions and the shadcn `--accent` pair for hover surfaces.
+- **Dark theme** uses a `#050505` background by default. Respect the visitor's saved theme.
+- **UI primitives** live in `src/components/ui/*`. Reuse `Button`, `Badge`, `Card` and `Input` for consistent spacing and focus styles.
 - **Helper**: `cn()` from `src/lib/utils.ts` (clsx + tailwind-merge).
 - **Motion**: framer-motion where used; always respect `prefers-reduced-motion`.
 - **Mobile-first**: all layouts must work on small screens; no overflow, readable font sizes.

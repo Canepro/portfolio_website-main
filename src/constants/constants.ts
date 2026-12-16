@@ -2,47 +2,25 @@ import type { Project } from '../types/project';
 
 export const projects: Project[] = [
   {
-    title: 'Portable agent workflows',
-    slug: 'codex-skills',
+    title: 'Agent Core',
+    slug: 'agent-core',
     description:
-      'A public library of engineering procedures for coding agents: investigate from source, keep permissions explicit, and verify the result.',
-    longDescription: `Coding agents need more than a task description when they operate on unfamiliar systems. They need the right investigation procedure, an explicit permission boundary, and a way to check their work.
-
-I built codex-skills as a portable library of those procedures. The public source covers Kubernetes, GitOps, observability, CI investigation, and verification.
-
-## Design decisions
-
-- Package supporting scripts and references with procedures where needed.
-- Use shared installation, sync, and drift checks across compatible agent surfaces.
-- Detect drift between source and installed skills.
-- Leave vendor-specific workflows with their installed integrations, and generic defaults with the runtime and repository.
-
-## Evidence and limits
-
-The repository includes the procedures, installation scripts, and drift checks. These are inspectable source artifacts; they are not a claim that every workflow has been measured across every agent or deployment.
-
-[Read the source and installation instructions](https://github.com/Canepro/codex-skills).`,
-    image: '',
-    tags: ['Agent workflows', 'Verification', 'Kubernetes', 'GitOps', 'CI', 'Automation'],
-    category: 'DevOps',
+      'Create and manage specialist AI assistants in Rocket.Chat with separate accounts, rooms, tools, models and spending limits.',
+    image: '/media/agent-core-lab.webp',
+    tags: ['Rocket.Chat', 'TypeScript', 'Node.js', 'PostgreSQL', 'Mastra', 'AI agents'],
+    category: 'Backend',
     featured: true,
-    source: 'https://github.com/Canepro/codex-skills',
+    source: 'https://github.com/Canepro/agent-core',
     evidenceCaption:
-      'Workflow illustration. The procedures and installation checks are available in the public repository.',
-    year: 'Updated Sep 2026',
-    id: 10,
+      'Two assistants answered separate questions in the same Rocket.Chat test room. Each used its own account.',
+    year: '2026',
+    id: 12,
   },
   {
     title: 'PipelineHealer',
     slug: 'pipelinehealer',
     description:
-      'Diagnoses failed GitHub Actions and Jenkins runs. Opens a fix PR when the path is safe; otherwise files a reviewable issue.',
-    longDescription: `OSS-first remediation platform for software-delivery pipelines.
-
-- Ingests failed runs from GitHub Actions and a signed Jenkins bridge
-- Normalizes failure context into reviewable diagnostics
-- Applies controlled remediation with policy gates and audit trails
-- Supports local, container, Kubernetes, and Azure deployment paths`,
+      'Diagnoses failed GitHub Actions and Jenkins builds, then opens a pull request or files an issue for review.',
     image: '/images/pipelinehealer-dashboard-current.png',
     tags: [
       'Python',
@@ -62,8 +40,70 @@ The repository includes the procedures, installation scripts, and drift checks. 
       note: 'The hosted demo has been retired. Source and recorded screenshots remain available.',
     },
     evidenceCaption:
-      'Recorded PipelineHealer dashboard: run diagnostics and remediation state. This is not a live deployment.',
+      'PipelineHealer processed 141 runs in this 30-day snapshot. Its rules held 51 actions for review.',
     id: 7,
+  },
+  {
+    title: 'Portable agent workflows',
+    slug: 'codex-skills',
+    description:
+      'A public library of engineering procedures for coding agents: investigate from source, keep permissions explicit, and verify the result.',
+    longDescription: `Coding agents need more than a task description when they operate on unfamiliar systems. They need the right investigation procedure, an explicit permission boundary, and a way to check their work.
+
+I built agent-skills (formerly codex-skills) as a portable library of those procedures. The public source covers Kubernetes, GitOps, observability, CI investigation, and verification.
+
+## Design decisions
+
+- Package supporting scripts and references with procedures where needed.
+- Use shared installation, sync, and drift checks across compatible agent surfaces.
+- Detect drift between source and installed skills.
+- Leave vendor-specific workflows with their installed integrations, and generic defaults with the runtime and repository.
+
+## Evidence and limits
+
+The repository includes the procedures, installation scripts, and drift checks. These are inspectable source artifacts; they are not a claim that every workflow has been measured across every agent or deployment.
+
+[Read the source and installation instructions](https://github.com/Canepro/agent-skills).`,
+    image: '',
+    tags: ['Agent workflows', 'Verification', 'Kubernetes', 'GitOps', 'CI', 'Automation'],
+    category: 'DevOps',
+    featured: true,
+    source: 'https://github.com/Canepro/agent-skills',
+    evidenceCaption:
+      'Workflow illustration. The procedures and installation checks are available in the public repository.',
+    year: 'Updated Dec 2026',
+    id: 10,
+  },
+  {
+    title: 'labrig',
+    slug: 'labrig',
+    description:
+      'Single-binary Go CLI for launching and equipping iximiuz Labs playgrounds and no-admin dev setups across Linux, macOS, and Windows.',
+    longDescription: `Fresh lab VMs and locked-down workstations rarely ship with the CLI stack you need for debugging, Kubernetes, or Terraform work. Re-installing tools by hand slows down every repro and risks colliding with automated lab sessions.
+
+I built labrig as a zero-dependency Go binary that wraps labctl, installs composable tool profiles in user space through mise, and enforces slot and protected-prefix guardrails.
+
+## Design decisions
+
+- Single static Go binary with zero external Go dependencies and embedded bootstrap scripts and shell aliases.
+- Composable user-space mise profiles (core, k8s, dev, iac, full) that skip binaries already on PATH and require no sudo.
+- Slot limits (LABRIG_MAX_SLOTS) and protected prefixes (LABRIG_PROTECTED_PREFIXES) so interactive playgrounds never crowd out or delete automated sessions.
+- Embedded one-line bootstrap.sh for stock browser VMs and a dry-run/apply Windows setup that updates User PATH only.
+
+## Evidence and limits
+
+The public repository includes the Go CLI, embedded bootstrap script, cross-OS build checks (linux, darwin, windows), race-enabled unit tests, and shellcheck validation.
+
+[Read the source and installation instructions](https://github.com/Canepro/labrig).`,
+    image: '',
+    tags: ['Go', 'CLI', 'mise', 'Linux', 'Kubernetes', 'Terraform', 'Automation'],
+    category: 'DevOps',
+    featured: true,
+    source: 'https://github.com/Canepro/labrig',
+    evidenceCaption:
+      'CLI workflow overview. Source, embedded bootstrap script, and cross-OS checks are in the public repository.',
+    year: 'Updated Dec 2026',
+    id: 11,
   },
   {
     title: 'SignalForge',
@@ -81,7 +121,7 @@ The repository includes the procedures, installation scripts, and drift checks. 
     image: '/images/signalforge-home-real.png',
     tags: ['Python', 'React', 'TypeScript', 'Observability', 'OpenTelemetry', 'LLM'],
     category: 'DevOps',
-    featured: true,
+    featured: false,
     source: 'https://github.com/Canepro/signalforge',
     id: 9,
   },
@@ -126,20 +166,10 @@ The repository includes the procedures, installation scripts, and drift checks. 
     id: 5,
   },
   {
-    title: 'Central Observability Hub (Terraform-provisioned OKE + ArgoCD-managed LGTM)',
+    title: 'Observability and GitOps on OKE',
     slug: 'central-observability-hub-stack',
     description:
-      'Terraform-provisioned OKE hub running an ArgoCD-managed LGTM stack (Grafana/Loki/Tempo) with OTLP ingestion and durable storage backends.',
-    longDescription: `Central observability hub on Oracle Kubernetes Engine (OKE), provisioned with Terraform and managed through Argo CD.
-
-- Metrics: Prometheus
-- Logs: Loki with object storage backend
-- Traces: Tempo with object storage backend
-- Ingestion: OpenTelemetry Collector (OTLP)
-- Ingress: NGINX Ingress and cert-manager TLS
-- Operations: Argo CD reconciliation for day-2 changes
-
-The hosted Grafana deployment has been retired. The repository and screenshots document the build.`,
+      'I used Terraform and Argo CD to run a shared observability hub on Oracle Kubernetes Engine. Grafana brought metrics, logs and traces from two clusters into one place.',
     image: '/images/grafana_k8s_dashboard.png',
     tags: [
       'Kubernetes',
@@ -154,8 +184,9 @@ The hosted Grafana deployment has been retired. The repository and screenshots d
       'ArgoCD',
     ],
     category: 'Cloud',
-    featured: false,
+    featured: true,
     source: 'https://github.com/Canepro/central-observability-hub-stack',
+    evidenceCaption: 'Grafana recorded 33 workloads and 39 pods across two nodes in this lab.',
     deployment: {
       status: 'retired',
       note: 'Historical deployment. The hosted environment has been retired; source and recorded evidence remain available.',
@@ -301,12 +332,6 @@ export interface Certification {
 
 export const certifications: Certification[] = [
   {
-    name: 'ITIL 4 Foundation',
-    issuer: 'PeopleCert',
-    date: '',
-    link: 'https://www.linkedin.com/in/vincent-mogah/details/certifications/',
-  },
-  {
     name: 'Microsoft Certified: DevOps Engineer Expert',
     issuer: 'Microsoft',
     date: '17 Aug 2023',
@@ -316,6 +341,12 @@ export const certifications: Certification[] = [
     name: 'Microsoft Certified: Security, Compliance, and Identity Fundamentals',
     issuer: 'Microsoft',
     date: '19 Feb 2026',
+    link: 'https://www.linkedin.com/in/vincent-mogah/details/certifications/',
+  },
+  {
+    name: 'Microsoft Certified: Azure Administrator Associate',
+    issuer: 'Microsoft',
+    date: '27 Jan 2022',
     link: 'https://www.linkedin.com/in/vincent-mogah/details/certifications/',
   },
   {
@@ -331,21 +362,21 @@ export const certifications: Certification[] = [
     link: 'https://www.linkedin.com/in/vincent-mogah/details/certifications/',
   },
   {
-    name: 'Microsoft Certified: Azure Administrator Associate',
+    name: 'MS-100: Microsoft 365 Identity and Services',
     issuer: 'Microsoft',
-    date: '27 Jan 2022',
+    date: '2019',
     link: 'https://www.linkedin.com/in/vincent-mogah/details/certifications/',
   },
   {
     name: 'AWS Certified Cloud Practitioner',
     issuer: 'Amazon Web Services',
-    date: '',
+    date: 'Nov 2021',
     link: 'https://www.linkedin.com/in/vincent-mogah/details/certifications/',
   },
   {
-    name: 'MS-100: Microsoft 365 Identity and Services',
-    issuer: 'Microsoft',
-    date: '2019',
+    name: 'ITIL 4 Foundation',
+    issuer: 'PeopleCert',
+    date: '',
     link: 'https://www.linkedin.com/in/vincent-mogah/details/certifications/',
   },
 ];

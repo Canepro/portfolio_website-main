@@ -10,7 +10,7 @@ Next.js portfolio for platform reliability work. Live at [portfolio.canepro.me](
 
 Source for the live site and the infrastructure that builds and runs it.
 
-- `/projects`: case studies (PipelineHealer, SignalForge, Rocket.Chat, GitOps)
+- `/projects`: case studies (Agent Core, PipelineHealer, GitOps, SignalForge and Rocket.Chat)
 - `/systems`: hub-and-spoke map. OKE runs Argo CD and Grafana; AKS runs Jenkins agents and Rocket.Chat
 - `/blog`: MDX on CI/CD, Kubernetes, and observability
 - `/api/metrics`: custom Prometheus exporter. Grafana Faro handles RUM
@@ -40,14 +40,14 @@ bun run dev:infisical       # injects canepro-secrets / dev / /portfolio
 
 Keep `.env.local` while you validate the Infisical route. A moved checkout can use Infisical instead of copying the env file.
 
-| Command                 | What it does                                      |
-| ----------------------- | ------------------------------------------------- |
-| `bun run dev`           | Dev server on port 3000                           |
-| `bun run dev:infisical` | Same, with Infisical secrets from `/portfolio`    |
-| `bun run build`         | Production build                                  |
-| `bun run lint`          | ESLint                                            |
-| `bun run typecheck`     | TypeScript                                        |
-| `bun run format`        | Prettier                                          |
+| Command                 | What it does                                   |
+| ----------------------- | ---------------------------------------------- |
+| `bun run dev`           | Dev server on port 3000                        |
+| `bun run dev:infisical` | Same, with Infisical secrets from `/portfolio` |
+| `bun run build`         | Production build                               |
+| `bun run lint`          | ESLint                                         |
+| `bun run typecheck`     | TypeScript                                     |
+| `bun run format`        | Prettier                                       |
 
 ## Stack
 

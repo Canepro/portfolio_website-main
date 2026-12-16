@@ -9,6 +9,13 @@ import { getSiteUrl } from '@/lib/site';
 import '@/styles/GlobalStyles.css';
 import '@/styles/globals.css';
 
+const display = localFont({
+  src: './fonts/Geist-Latin.woff2',
+  weight: '100 900',
+  variable: '--font-display',
+  display: 'swap',
+});
+
 const ibmPlexSans = localFont({
   src: [
     { path: './fonts/IBMPlexSans-Light.woff2', weight: '300', style: 'normal' },
@@ -38,29 +45,29 @@ export const metadata: Metadata = {
     template: `%s | ${profile.name}`,
   },
   description:
-    'Vincent Mogah builds agent workflows, CI remediation tools, and infrastructure diagnostics. Public source, case studies, and technical writing.',
+    'Site reliability and platform engineer in Glasgow, UK. Guarded CI remediation, Kubernetes observability and GitOps, and verified agent workflows.',
   openGraph: {
     type: 'website',
     locale: 'en_GB',
     siteName: profile.name,
-    title: profile.name,
+    title: `${profile.name} | Site reliability and platform engineer`,
     description:
-      'Agent workflows and platform reliability: public source, case studies, and technical writing.',
+      'I build automation that diagnoses failures, fixes what is safe, and leaves evidence for the rest.',
     images: [
       {
-        url: '/images/editorial-portfolio.png',
-        width: 1243,
-        height: 795,
-        alt: 'Portfolio homepage',
+        url: '/images/vincent-v.webp',
+        width: 1402,
+        height: 1122,
+        alt: 'Vincent Mogah portfolio',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: profile.name,
+    title: `${profile.name} | Site reliability and platform engineer`,
     description:
-      'Agent workflows and platform reliability: public source, case studies, and technical writing.',
-    images: ['/images/editorial-portfolio.png'],
+      'I build automation that diagnoses failures, fixes what is safe, and leaves evidence for the rest.',
+    images: ['/images/vincent-v.webp'],
   },
 };
 
@@ -69,7 +76,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // Default to dark (site is designed dark-first). theme-init.js will flip to light if user chose it.
     <html
       lang="en-GB"
-      className={`${ibmPlexSans.variable} ${ibmPlexMono.variable} dark`}
+      className={`${ibmPlexSans.variable} ${ibmPlexMono.variable} ${display.variable} dark`}
       suppressHydrationWarning
     >
       <head>

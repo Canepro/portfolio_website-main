@@ -3,31 +3,34 @@ name: Vincent Mogah portfolio
 framework: Next.js App Router
 styling: Tailwind CSS 3 with shadcn-style local primitives
 fonts:
+  display: Geist
   body: IBM Plex Sans
   mono: IBM Plex Mono
 colors:
   dark:
     {
-      canvas: '#0F1115',
-      surface: '#151A22',
-      ink: '#FFFFFF',
-      secondaryInk: '#DCDDDE',
-      primary: '#0EA5E9',
-      onPrimary: '#0F1115',
-      input: '#687180',
-      placeholder: '#9AA1AC',
-      error: '#F87171',
+      canvas: '#050505',
+      surface: '#161615',
+      ink: '#F4F2ED',
+      secondaryInk: '#A39F96',
+      primary: '#F4F2ED',
+      onPrimary: '#050505',
+      accent: '#FF6D29',
+      input: '#6F6D66',
+      placeholder: '#9E9B93',
+      error: '#F57575',
     }
   light:
     {
-      canvas: '#FAF9F6',
-      surface: '#F0EFEB',
-      ink: '#0F1624',
-      secondaryInk: '#4A4F59',
-      primary: '#0369A1',
-      onPrimary: '#FAF9F6',
-      input: '#7C818A',
-      placeholder: '#6B7079',
+      canvas: '#F7F6F2',
+      surface: '#ECEAE4',
+      ink: '#151514',
+      secondaryInk: '#595752',
+      primary: '#151514',
+      onPrimary: '#F7F6F2',
+      accent: '#AE3809',
+      input: '#7E7C75',
+      placeholder: '#6F6D66',
       error: '#B91C1C',
     }
 rounded: { sm: 4, md: 6, lg: 8, xl: 12, 2xl: 16 }
@@ -36,9 +39,9 @@ spacing: [4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80]
 
 # Portfolio design system
 
-This system records the portfolio's existing editorial layout, IBM Plex typography,
-sky accent, charcoal canvas, and warm-paper light theme. Preserve its content,
-page structure, evidence illustrations, and restrained use of chrome.
+Vincent’s name and the sculpted V share the opening screen. Orange connects the
+inlay in the mark to the full stop, project numbers, keyboard focus and selected
+views. Start in dark mode and respect a saved choice of light mode.
 
 ## Source and generation
 
@@ -76,37 +79,28 @@ record the equivalent brand hex colors. `:root` supplies dark defaults;
 | Surface             | `--surface`, `--card`, `--popover`, `--secondary`, `--muted` | `--color-bg-secondary`                       |
 | Ink                 | `--foreground` and surface foregrounds                       | `--color-text-primary`                       |
 | Secondary ink       | `--muted-foreground`                                         | `--color-text-secondary`                     |
-| Sky action or link  | `--primary`, `--ring`                                        | `--color-accent`, `--color-accent-secondary` |
+| Focus and accents   | `--ring`                                                     | `--color-accent`, `--color-accent-secondary` |
 | Text on action      | `--primary-foreground`                                       | Use the button variant                       |
-| Quiet hover surface | `--accent` / `--accent-foreground`                           | Separate from the sky action color           |
+| Quiet hover surface | `--accent` / `--accent-foreground`                           | Use the surface and ink pair                 |
 | Structural rule     | `--border`                                                   | `--color-border`                             |
 | Control boundary    | `--input`                                                    | Use `border-input`                           |
 | Placeholder         | `--placeholder`                                              | Use `placeholder:text-placeholder`           |
 | Error               | `--destructive` / `--destructive-foreground`                 | Use semantic utilities                       |
 
-Decorative rules use white at 10% on dark and black at 10% on light. They are
-structural separators, not control boundaries. The `--border` token includes its
-10% alpha; use `border-border` without an opacity modifier. `border-border/50`
-would append a second alpha and is unsupported. Inputs and selects use the stronger
-input token so their edges reach 3:1 against the canvas. Quiet cards preserve
-the existing translucent fills: white 5% / 8% on dark, black 3% / 6% on light
-(rest / hover). Text inherits the corresponding ink tokens. Placeholders have a separate muted
-role (#9AA1AC dark, #6B7079 light) that remains at least 4.5:1 on the input canvas
-and visually distinct from typed text.
+Use `--border` for structural rules and the stronger `--input` for control
+boundaries. Quiet cards use the theme ink at 3% opacity and 6% on hover.
+Keep placeholder text distinct from typed text using `--placeholder`.
 
-Primary and accent buttons use sky fill with charcoal text on dark and warm-paper
-text on light. Hover reduces action fill opacity to 90%; links retain solid color and
-thicken their underline on hover. Ghost and outline hover states use the quiet surface
-with normal ink. Focus uses the sky token: a 2px outline with 4px offset for
-plain controls and links, or the primitive's 2px ring. Disabled controls retain
-the existing 50% opacity and disabled semantics. Error text uses the theme error
-token, rather than a fixed red utility.
+Use `--primary` for the action fill and `--primary-foreground` for its text.
+The pair reverses the theme’s ink and canvas. Ghost and outline controls use
+the quiet surface on hover. Use `--ring` for visible keyboard focus.
 
 ## Typography
 
 Use the locally bundled IBM Plex Sans faces at weights 300, 400, 500, 600, and 700. IBM Plex Mono uses 400, 500, and 600 for dates, technical labels, and code.
-`next/font/local` supplies `--font-sans` and `--font-mono`; no font substitution
-or remote font request is required.
+The root layout loads Geist locally through `--font-display`. Use weight 840 for
+Vincent’s name and the contact heading, and 780 for section and project titles.
+The name scales with the viewport up to 156px on desktop.
 
 The Tailwind type scale reads these CSS tokens. Sizes preserve the existing scale.
 
@@ -121,10 +115,10 @@ The Tailwind type scale reads these CSS tokens. Sizes preserve the existing scal
 | `text-3xl` / `--type-3xl`   | 30px | 36px                | Section headings                 |
 | `text-4xl` / `--type-4xl`   | 36px | 40px                | Page titles                      |
 | `text-5xl` / `--type-5xl`   | 48px | 1                   | Larger titles                    |
-| `text-6xl` / `--type-6xl`   | 60px | 1                   | Desktop homepage title           |
+| `text-6xl` / `--type-6xl`   | 60px | 1                   | Large page titles                |
 
-Page and section headings keep their current medium weight and tight tracking;
-long-form headings use semibold. `proseClasses` owns shared Markdown and MDX
+Short page titles use the same square full stop as the signature. Longer titles
+use a smaller display size and wrap across balanced lines. Long-form headings use semibold. `proseClasses` owns shared Markdown and MDX
 reading treatment: 16px mobile, 18px desktop, `--leading-prose: 2rem` (32px)
 line height. Published MDX paragraphs and lists preserve their existing
 `--leading-mdx: 1.75rem` (28px) line height. Inline and
@@ -132,11 +126,18 @@ fenced code use Mono at 14px. Links remain underlined with 4px underline offset.
 
 ## Layout and spacing
 
-Keep the existing Tailwind spacing rhythm from the frontmatter. PageShell owns
-page gutters and widths; ContentSection owns homepage sections. Keep the desktop
-split hero and project rows, stacked mobile layout, article reading width, and
-existing heading spacing. Structural rules separate work and writing entries.
-Use shared layout components before adding local wrappers.
+The header, homepage and footer share `.site-frame` with an 88rem maximum
+width and 20px, 32px and 56px gutters. Stack the artwork below the name on
+phones. Give the first two projects room for a recorded view and a second
+view the reader can choose. Each screenshot links to the full capture.
+Keep the article reading width in PageShell. The work and writing indexes
+share the home page gutters.
+
+The PipelineHealer walkthrough opens on the failure. Play advances to the
+rule match and then stops at review. Selecting any step pauses the run.
+The connector illustrates the sequence. Only the dashboard view shows the
+30-day capture. The two OKE views crop the recorded consoles around the
+network trace and the observability application. Keep the full images linked.
 
 ## Shape and elevation
 
@@ -164,7 +165,7 @@ editorial sections use a rule and spacing rather than elevation.
   Default and accent share the action pair. Outline uses the input edge; ghost
   uses the quiet surface on hover. Keep disabled and keyboard focus behavior.
 - Input and Textarea: 40px input height, 144px minimum textarea height, 12px
-  radius, canvas fill, input boundary, dedicated placeholder token, sky focus ring.
+  radius, canvas fill, input boundary, dedicated placeholder token, orange focus ring.
 - Badge: retain existing variants; primary and destructive hover fills use 90%
   opacity. Tech chips use quiet card fill and secondary ink.
 - Card and inset links: retain existing geometry and hover fills. No new card
@@ -172,7 +173,7 @@ editorial sections use a rule and spacing rather than elevation.
 - Blog filter: native labeled select, canvas fill and input boundary. Retain its
   filtering behavior and result announcement.
 - Long-form content: shared prose, horizontally scrollable code and tables,
-  ink headings and code, sky links, quiet blockquote rule.
+  ink headings and code, underlined links, quiet blockquote rule.
 
 ## Do's and don'ts
 
@@ -180,9 +181,9 @@ Keep both themes readable, preserve underlines, respect reduced motion, and use
 semantic tokens for new states. Inspect the real page after token changes.
 Keep analytics and contact behavior intact. Leave blog drafts #99 and #100 alone.
 
-Do not introduce a preset, change brand fonts or the page structure, add neon or
+Do not introduce a preset, add neon or
 purple/cyan haze, add decorative glass chrome, or turn every entry into a card.
-Do not use the sky action color as a surface token with white text in dark mode.
+Do not use the orange accent as a surface token with white text in dark mode.
 Do not use faint structural rules for controls that need a visible boundary.
 
 ## Responsive verification and iteration

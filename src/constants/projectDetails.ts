@@ -1,41 +1,78 @@
 import type { ProjectDetail } from '../types/project';
 
 export const projectDetails: Record<string, ProjectDetail> = {
-  pipelinehealer: {
-    slug: 'pipelinehealer',
-    longDescription: `PipelineHealer handles failed GitHub Actions and Jenkins runs.
+  'agent-core': {
+    slug: 'agent-core',
+    longDescription: `Agent Core runs both assistants. One assistant used a Kubernetes triage skill. The other read an attachment and cited seven Rocket.Chat pages. The times above come from two individual replies. The [engine adds the run time](https://github.com/Canepro/agent-core/blob/cecd3ba1c07aee7556ebb3e89ef9533f617a42bd/service/run-reply.ts#L120-L126) when it formats each answer.
 
-1. Ingest the failure from the provider.
-2. Normalize it into diagnostics.
-3. Open a fix PR when policy allows it.
-4. File a structured issue when auto-edit is not safe.
+I gave each assistant its own account and stored its history separately for each conversation in PostgreSQL. An admin can [create an assistant in chat](https://github.com/Canepro/agent-core/blob/main/docs/using.md#creating-changing-and-removing-an-admin-agent) and choose its model, rooms, tools and daily budget.
 
-## Stack and deployment
+## What happens when one assistant changes
 
-- GitHub Actions plus a signed Jenkins bridge
-- Policy gates, repo allowlists, remediation modes, audit trail
-- Local, Docker/Podman, Helm/Kubernetes, Azure Container Apps
+I run the assistants in [one Node.js engine](https://github.com/Canepro/agent-core/blob/main/docs/how-it-works.md). It keeps questions in order and rebuilds only the assistant whose instructions changed. The downside is that restarting the engine interrupts any answers in progress.
 
-## Links
+In the [shared thread test](https://github.com/Canepro/agent-core/blob/cecd3ba1c07aee7556ebb3e89ef9533f617a42bd/service/token-agent/host.test.ts#L805-L859), both assistants answered. The follow-up to Beta included its own earlier answer and left out Alpha's. When Alpha lost access, Beta still replied.
 
-- **Deployment:** the hosted demo has been retired; recorded screenshots document the interface.
-- **Source:** https://github.com/Canepro/pipelinehealer
+The [main test run](https://github.com/Canepro/agent-core/actions/runs/49643792967) passed 2,759 tests. A [separate run on another revision](https://github.com/Canepro/agent-core/actions/runs/49643719615) passed 28 additional tests, including the browser and Docker checks.`,
+  },
+  labrig: {
+    slug: 'labrig',
+    longDescription: `labrig is a single-binary Go CLI for launching and equipping iximiuz Labs playgrounds and non-admin development environments across Linux, macOS, and Windows.
 
-Auto-fix runs only when the failure maps to a known safe change. Everything else becomes a reviewable issue with run context attached.`,
+1. Launch any iximiuz catalog playground (\`ubuntu\`, \`docker\`, \`podman\`, \`k3s\`, \`golang\`, \`nodejs\`, \`python\`, \`fedora\`) with \`labrig up <playground>\`.
+2. Auto-equip user-space CLI tool profiles over SSH through \`mise\` with no \`sudo\`, skipping tools already on \`PATH\`.
+3. Enforce slot and protected-prefix guardrails so interactive labs never crowd out or delete automated sessions.
+4. Equip stock browser VMs with an embedded one-line \`bootstrap.sh\`, or configure locked-down Windows setups with \`labrig setup --apply\` (User \`PATH\` only).
+
+## Tool profiles
+
+- **\`core\`** (always included): \`jq\`, \`yq\`, \`rg\`, \`fd\`, \`bat\`, \`eza\`, \`fzf\`, \`zoxide\`, \`gh\`, \`starship\`
+- **\`k8s\`** (\`--with k8s\`, auto on \`k3s\`/\`k8s-*\`): \`kubectl\`, \`helm\`, \`k9s\`, \`stern\`
+- **\`dev\`** (\`--with dev\`): \`go\`, \`uv\`, \`node\` (LTS), \`pnpm\`, \`bun\`, \`shellcheck\`, \`delta\`
+- **\`iac\`** (\`--with iac\`): \`terraform\`, \`opentofu\`
+- **\`full\`**: all profiles combined
+
+## Guardrails and verification
+
+- \`LABRIG_MAX_SLOTS\` blocks new launches when active sessions hit the configured limit, serialized through a local lockfile.
+- \`LABRIG_PROTECTED_PREFIXES\` blocks tearing down protected or automated lab sessions.
+- Zero external Go dependencies; \`scripts/check-repo.sh\` runs \`gofmt\`, \`go vet\`, \`go test -race ./...\`, \`shellcheck\`, and cross-OS builds (\`linux\`, \`darwin\`, \`windows\`).
+
+## Source
+
+- **Repository:** https://github.com/Canepro/labrig`,
     challenges: [
-      'Reducing failed-pipeline triage without auto-editing repos on ambiguous failures',
-      'Supporting GitHub Actions and Jenkins with one shared diagnosis and policy core',
-      'Explaining remediation decisions clearly enough to accept or reject quickly',
-      'Keeping deployment portable across local, containers, Kubernetes, and Azure',
+      'Stock lab VMs and locked-down developer workstations lack everyday SRE and Kubernetes tools',
+      'Hand-installing tools across disposable labs wastes time and drifts across operating systems',
+      'Interactive playground runs can accidentally exhaust account slots or tear down automated sessions',
+      'Windows setups without administrator rights risk corrupting Machine PATH if scripted carelessly',
     ],
     solutions: [
-      'Shared remediation core with provider-specific ingress for GitHub Actions and Jenkins',
-      'Policy gates, remediation modes, and allowlists on every auto-fix path',
-      'Run context stored as explicit diagnostics and auditable artifacts',
-      'Documented deploy paths for Azure Container Apps and Helm/Kubernetes',
+      'Single static Go binary with zero external dependencies and embedded bootstrap scripts and shell aliases',
+      'User-space mise profiles (core, k8s, dev, iac, full) that skip preinstalled binaries and require no sudo',
+      'Local lockfile slot enforcement (LABRIG_MAX_SLOTS) and LABRIG_PROTECTED_PREFIXES safety checks',
+      'Dry-run and apply Windows setup that writes mise config and updates User PATH only',
     ],
     impact:
-      'Diagnosis pipeline, policy gates, Azure Container Apps deployment, and fix PRs tied to real CI runs.',
+      'Repeatable, guarded lab and workstation bootstrap across Linux, macOS, and Windows from one zero-dependency Go binary.',
+    technologies: {
+      Language: ['Go (zero external dependencies)', 'Bash', 'PowerShell'],
+      Tooling: ['mise', 'labctl', 'iximiuz Labs'],
+      Profiles: ['kubectl', 'Helm', 'k9s', 'Terraform', 'OpenTofu', 'ripgrep', 'jq', 'yq'],
+      Verification: ['go test -race', 'go vet', 'shellcheck', 'Cross-OS builds'],
+    },
+  },
+  pipelinehealer: {
+    slug: 'pipelinehealer',
+    longDescription: `My first prototype sent build logs straight to a language model. The same failure could get different diagnoses. That made it hard to decide when the tool could safely propose a code change.
+
+I [put pattern matching first](/blog/2026-03-28-why-pattern-first-beat-model-first-in-pipelinehealer). A known error follows a rule I can test. The model helps with ambiguous logs. In safe mode, a known fix can become a pull request. Other failures go to an issue for review. That leaves more for a person to check, but limits what the service can change.
+
+## A failed install, end to end
+
+1. I asked npm to install a version of left-pad that did not exist.
+2. A rule recognised the registry's 404 response and skipped the model call.
+3. PipelineHealer removed the bad entry on a branch and opened [pull request #91](/blog/2026-03-03-pipelinehealer-webhook-to-pull-request) for review.`,
     technologies: {
       Backend: ['Python', 'FastAPI'],
       Frontend: ['React', 'TypeScript'],
@@ -192,53 +229,15 @@ The deployment ran the LGTM stack (Loki, Grafana, Tempo, Mimir) within an OCI Al
   },
   'central-observability-hub-stack': {
     slug: 'central-observability-hub-stack',
-    longDescription: `Centralized observability hub deployed on **Oracle Kubernetes Engine (OKE)** to aggregate **metrics, logs, and traces** from multiple environments into one place.
+    longDescription: `I had a 200 GB storage budget for the lab. I needed room for both application data and a growing history of logs and traces.
 
-## Deployment status
+I stored Loki logs and Tempo traces in object storage. I used temporary storage for Alertmanager, so it could lose local state when Kubernetes replaced its pod. I kept persistent volumes for the services that needed them.
 
-The hosted Grafana environment has been retired. Source and recorded dashboards remain as evidence of the build.
+## What the dashboard could miss
 
-## Stack
+I used [Argo CD on OKE](/projects/hybrid-cloud-gitops-control-plane) to manage both clusters. Health told me whether the application was running. Sync told me whether it matched the version in Git.
 
-- **Grafana** (dashboards / exploration)
-- **Prometheus** (metrics collection + alerting patterns)
-- **Loki** (log aggregation)
-- **Tempo** (distributed tracing)
-- **Alertmanager** (alert routing)
-- **NGINX Ingress** + **cert-manager** (TLS + ingress routing)
-
-## Security notes
-
-- **TLS** terminated at ingress using cert-manager (Let's Encrypt).
-- **Ingestion endpoints** protected with **Basic Auth** (no anonymous remote-write / push endpoints).
-- Internal services remain **ClusterIP** unless explicitly exposed through authenticated ingress.
-
-## Storage
-
-- Object storage for Loki/Tempo persistence (OCI Object Storage / S3-compatible backend)
-
-## SRE notes
-
-- One hub aggregates telemetry from multiple clusters
-- Metrics, logs, and traces correlate in one place
-- Ingestion endpoints require auth; internal services stay ClusterIP unless exposed through ingress
-`,
-    challenges: [
-      'Designing a single hub to aggregate telemetry from multiple clusters/environments safely',
-      'Exposing ingestion endpoints publicly without allowing anonymous writes',
-      'Balancing cost constraints (free tier budget) with operational reliability',
-      'Choosing storage patterns that scale beyond local PVCs for logs and traces',
-      'Operating the stack with reproducible change control (Terraform + ArgoCD) rather than manual drift',
-    ],
-    solutions: [
-      'Deployed Grafana/Prometheus/Loki/Tempo on OKE with NGINX Ingress and cert-manager TLS',
-      'Implemented Basic Auth for ingestion endpoints to prevent unauthenticated writes',
-      'Kept internal components as ClusterIP and only exposed required ingress routes',
-      'Backed Loki/Tempo with object storage for durable, scalable persistence',
-      'Used Terraform for OCI/OKE lifecycle and ArgoCD for continuous reconciliation of the observability stack',
-    ],
-    impact:
-      'Grafana/Loki/Tempo hub on OKE with authenticated ingestion, object storage, and Terraform + Argo CD deploy.',
+In the [recorded Argo CD view](/images/ArgoCD_set-up.png), all ten applications looked healthy. I could confirm that eight matched Git. The other two had an unknown sync state.`,
     technologies: {
       Kubernetes: ['OKE', 'NGINX Ingress', 'cert-manager', 'Helm'],
       Observability: ['Grafana', 'Prometheus', 'Loki', 'Tempo', 'Alertmanager'],

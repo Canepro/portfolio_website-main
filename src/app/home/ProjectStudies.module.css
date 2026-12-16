@@ -1,0 +1,36 @@
+figure.study {
+  margin-top: auto;
+}
+
+.study svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.raised {
+  --rim: 2.5;
+  --inset: 0.22;
+}
+
+.raised,
+.lid {
+  color: var(--color-accent);
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .raised,
+  .lid,
+  .base,
+  .fin {
+    transition: transform 460ms cubic-bezier(0.2, 0.75, 0.24, 1);
+  }
+
+  article:is(:focus-within, :hover) .study :is(.raised, .lid) {
+    transform: translateY(-10px);
+  }
+
+  article:is(:focus-within, :hover) .study :is(.fin, .base) {
+    transform: translateY(7px);
+  }
+}
