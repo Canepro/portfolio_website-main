@@ -12,9 +12,12 @@ globalThis.document = {
   },
 };
 const local = [];
+const timings = [];
 globalThis.fetch = async (url, request) => {
   assert.equal(url, '/api/metrics');
-  local.push(JSON.parse(request.body).metric_type);
+  const { metric_type, metadata } = JSON.parse(request.body);
+  local.push(metric_type);
+  if (metric_type === 'performance_update') timings.push(metadata.load_time);
   return new Response(null, { status: 204 });
 };
 const { setGoogleConsent } = await import('../src/lib/google-analytics.ts');
@@ -50,3 +53,12 @@ assert.equal(window['ga-disable-G-DELIVERYTEST'], true);
 assert.equal(expired.length, 2);
 assert.doesNotMatch(JSON.stringify(calls), /private|secret/);
 assert.deepEqual(local, ['page_view', 'page_view', 'page_view']);
+
+// A 10 ms load handler on a 1,250 ms page should report 1,250 ms.
+const navigation = { startTime: 0, loadEventStart: 1240, loadEventEnd: 0 };
+window.performance = { getEntriesByType: () => [navigation] };
+analytics.trackPerformanceMetrics();
+assert.deepEqual(timings, []);
+navigation.loadEventEnd = 1250;
+analytics.trackPerformanceMetrics();
+assert.deepEqual(timings, [1250]);

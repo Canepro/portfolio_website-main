@@ -29,3 +29,9 @@ const scrape = await request('GET');
 assert.match(scrape.headers.get('Content-Type'), /^text\/plain/);
 assert.match(scrape.body, /^portfolio_engagement_metrics\{type="project_views"\} 1$/m);
 assert.doesNotMatch(scrape.body, /^(?:ga4_|# Error fetching GA4 metrics)/m);
+
+for (const load_time of [1250, 750, 4000, -1, '200', 0]) {
+  await request('POST', { metric_type: 'performance_update', metadata: { load_time } });
+}
+const timing = await request('GET');
+assert.match(timing.body, /^portfolio_performance_metrics\{type="avg_page_load_time_ms"\} 2000$/m);

@@ -127,12 +127,14 @@ class AnalyticsService {
     if (!this.isClient || !window.performance) return;
 
     // Get Core Web Vitals and other performance metrics
-    const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;
-    if (!navigation) return;
+    const navigation = window.performance.getEntriesByType(
+      'navigation'
+    )[0] as PerformanceNavigationTiming;
+    if (!navigation?.loadEventEnd) return;
 
     const metrics = {
       // Page load time
-      load_time: navigation.loadEventEnd - navigation.loadEventStart,
+      load_time: navigation.loadEventEnd - navigation.startTime,
 
       // First Contentful Paint (if available)
       fcp: this.getPerformanceMetric('first-contentful-paint'),

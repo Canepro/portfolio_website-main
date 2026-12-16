@@ -150,7 +150,7 @@ bun run start
 
 Check the deployment and Forms inbox first, including spam. If a submission is present but the notification is missing, check the recipient and form selection. Avoid resubmitting the same message. If the service returns an error the visitor can still copy the message and use the email link.
 
-Run `bun run test:delivery` for offline delivery and reporting checks. The normal UI sweep never sends a message. Verify real delivery separately with one labelled submission and match it in both Forms and the receiving mailbox. On other hosts, check the SMTP configuration and the redacted error category in function logs.
+Run `bun run test:delivery` for offline delivery and reporting checks. The normal UI sweep never sends a message. Send one labelled test separately. On Netlify, match it in Forms and the notification inbox. On an SMTP host, check the receiving mailbox. If it is missing, check the SMTP settings and the redacted error category in function logs.
 
 #### Build Failures
 
@@ -349,7 +349,7 @@ Before deploying to production:
 - [ ] **Build Success**: `bun run build` completes without errors
 - [ ] **All Pages Generate**: 18 pages build successfully
 - [ ] **Environment Variables**: All required env vars configured
-- [ ] **Contact Form**: Confirm receipt in Forms and the notification inbox
+- [ ] Confirm the test message reached the receiving mailbox. On Netlify, also confirm the Forms receipt.
 - [ ] **Performance**: Lighthouse score > 90
 - [ ] **Accessibility**: No accessibility violations
 - [ ] **SEO**: Meta tags and structured data present
@@ -436,15 +436,15 @@ The portfolio includes a comprehensive metrics collection system that integrates
 portfolio_page_views
 ```
 
-These counters can reset or vary between function instances. Use GA4 for reports on consenting visitors.
+These counters can reset or vary between function instances. Use GA4 for daily reports on consenting visitors.
 
-**Panel 2: Daily Engagement Metrics**
+**Panel 2. Engagement since the function instance started**
 
 ```promql
 # Page views in the current instance
 portfolio_page_views_total
 
-# Query: Demo clicks today
+# Demo clicks in the current instance
 sum(portfolio_demo_clicks)
 
 # Panel Type: Time series
@@ -462,7 +462,9 @@ portfolio_demo_clicks{demo_type="dashboard"}
 # Display: Demo engagement comparison
 ```
 
-**Panel 4. Local page load time**
+**Panel 4. Mean page load time in this instance**
+
+This measures milliseconds from navigation start through completion of the load event. A new instance has no readings yet. Use a dedicated monitoring service for availability targets.
 
 ```promql
 portfolio_performance_metrics{type="avg_page_load_time_ms"}
@@ -514,16 +516,6 @@ sum(portfolio_demo_clicks)
 portfolio_engagement_metrics{type="contact_submissions"}
 ```
 
-**Performance SLA Monitoring**:
-
-```promql
-# Page load time SLA (< 3 seconds)
-(portfolio_performance_metrics{type="avg_page_load_time_ms"} < 3000) * 100
-
-# Uptime monitoring (if external monitoring added)
-up{job="portfolio-metrics"} * 100
-```
-
 #### Dashboard Variables
 
 Create dashboard variables for dynamic filtering:
@@ -547,16 +539,6 @@ Create dashboard variables for dynamic filtering:
 Create alerts for important metrics:
 
 ```yaml
-# High page load time alert
-- alert: HighPageLoadTime
-  expr: portfolio_performance_metrics{type="avg_page_load_time_ms"} > 5000
-  for: 2m
-  labels:
-    severity: warning
-  annotations:
-    summary: 'Portfolio page load time is high'
-    description: 'Page load time is {{ $value }}ms, above 5 second threshold'
-
 # Low engagement alert
 - alert: LowEngagement
   expr: rate(portfolio_demo_clicks_total[1h]) < 0.01

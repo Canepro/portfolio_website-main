@@ -25,6 +25,7 @@ const portfolioMetrics = {
   // ========================================
   // PERFORMANCE & USER EXPERIENCE
   // ========================================
+  page_load_samples: 0,
   avg_page_load_time: 0, // Average page load time in milliseconds
   bounce_rate: 0, // Percentage of single-page sessions
 
@@ -151,10 +152,11 @@ export default async function handler(req, res) {
             break;
 
           case 'performance_update':
-            if (metadata.load_time) {
-              // Simple moving average for page load time
-              portfolioMetrics.avg_page_load_time =
-                (portfolioMetrics.avg_page_load_time + metadata.load_time) / 2;
+            if (Number.isFinite(metadata.load_time) && metadata.load_time > 0) {
+              portfolioMetrics.page_load_samples++;
+              portfolioMetrics.avg_page_load_time +=
+                (metadata.load_time - portfolioMetrics.avg_page_load_time) /
+                portfolioMetrics.page_load_samples;
             }
             if (metadata.bounce_rate !== undefined) {
               portfolioMetrics.bounce_rate = metadata.bounce_rate;
