@@ -24,15 +24,13 @@ function hasLiveDemo(project: Project): boolean {
 }
 
 function makeIndex(items: Project[]) {
-  const categories = projectCategories
-    .map(category => ({
-      ...category,
-      count:
-        category.value === 'all'
-          ? items.length
-          : items.filter(p => p.category === category.value).length,
-    }))
-    .filter(category => category.count || category.value === 'all');
+  const categories = projectCategories.map(category => ({
+    ...category,
+    count:
+      category.value === 'all'
+        ? items.length
+        : items.filter(p => p.category === category.value).length,
+  }));
   const entries = items.map(project => {
     const repo = project.source?.match(/^https:\/\/github\.com\/[^/]+\/([^/?#]+)/i)?.[1];
     const terms = [project.title, project.description, repo, ...project.tags]
@@ -55,6 +53,10 @@ export default function ProjectsPageClient() {
   const [search, setSearch] = useState('');
   const { entries, categories } = liveOnly ? live : all;
   const category = categories.find(c => c.value === categoryValue) ?? categories[0];
+  // Keep an empty category visible while a shared link selects it.
+  const visibleCategories = categories.filter(
+    c => c.count > 0 || c.value === 'all' || c === category
+  );
 
   useEffect(() => {
     setLiveOnly(params?.get('mode') === 'live');
@@ -124,7 +126,7 @@ export default function ProjectsPageClient() {
           aria-label="Browse by category"
           className="flex flex-wrap justify-between gap-x-2 sm:justify-start sm:gap-x-6 lg:gap-x-8"
         >
-          {categories.map(({ value, label, count }) => (
+          {visibleCategories.map(({ value, label, count }) => (
             <button
               key={value}
               type="button"

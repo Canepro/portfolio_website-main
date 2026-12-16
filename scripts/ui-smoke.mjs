@@ -237,7 +237,17 @@ try {
             throw new Error('Header email link cannot receive keyboard focus');
         }
       );
-      await journey('projects', ['Open /projects'], () => load('/projects'));
+      await journey(
+        'projects',
+        ['Open /projects?category=Frontend&q=agent-core', 'Check for no matches', 'Clear filters'],
+        async () => {
+          await load('/projects?category=Frontend&q=agent-core');
+          await page.getByRole('heading', { name: 'No projects found' }).waitFor();
+          await page.getByRole('button', { name: 'Clear filters' }).click();
+          await page.waitForURL(new URL('/projects', origin).href);
+          await page.locator('main a[href="/projects/agent-core"]').first().waitFor();
+        }
+      );
       await journey(
         'case-study',
         ['Open /projects', 'Click the first case-study heading'],
