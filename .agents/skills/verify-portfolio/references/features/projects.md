@@ -2,7 +2,7 @@
 
 ## Reach
 
-Open `/projects?category=Frontend&q=agent-core`. Agent Core belongs to DevOps.
+Open `/projects?category=Frontend&q=agent-core`. The Frontend filter excludes Agent Core.
 
 ## Drive
 
