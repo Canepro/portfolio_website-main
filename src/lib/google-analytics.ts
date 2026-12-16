@@ -12,7 +12,6 @@ export const googleId =
 type TagWindow = Window & {
   dataLayer?: IArguments[];
   gtag?: (...args: unknown[]) => void;
-  [flag: `ga-disable-${string}`]: boolean | undefined;
 };
 
 let enabled = false;
@@ -22,7 +21,7 @@ export function setGoogleConsent(allow: boolean) {
   if (!googleId || enabled === allow) return;
   const browser = window as TagWindow;
   enabled = allow;
-  browser[`ga-disable-${googleId}`] = !allow;
+  Reflect.set(browser, `ga-disable-${googleId}`, !allow);
 
   if (!allow) {
     browser.gtag?.('consent', 'update', { analytics_storage: 'denied' });
