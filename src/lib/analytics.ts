@@ -1,74 +1,21 @@
-/**
- * @fileoverview Enhanced Analytics Service for Portfolio Metrics → Grafana Integration
- *
- * This service provides dual analytics tracking to demonstrate advanced DevOps monitoring skills:
- * 1. Google Analytics integration for standard web analytics
- * 2. Custom metrics API for Prometheus/Grafana observability stack
- *
- * Key Features:
- * - Portfolio-specific engagement tracking (demo clicks, project views)
- * - Performance metrics collection (Core Web Vitals)
- * - Custom business logic metrics for DevOps demonstration
- * - Prometheus-compatible metrics export
- *
- * @author Portfolio Analytics System
- * @version 1.0.0
- */
+import { googleEvent } from './google-analytics';
 
-/**
- * Google Analytics event structure
- * Compatible with GA4 event tracking format
- */
 interface AnalyticsEvent {
   event_name: string;
-  parameters?: Record<string, any>;
+  parameters: Record<string, unknown>;
 }
 
-/**
- * Custom metric structure for portfolio-specific tracking
- * Feeds into /api/metrics endpoint for Prometheus scraping
- */
 interface CustomMetric {
   metric_type: string;
-  metric_value?: number;
-  metadata?: Record<string, any>;
+  metadata: Record<string, unknown>;
 }
 
-/**
- * Enhanced Analytics Service for Portfolio Metrics
- *
- * Provides dual-tracking system for comprehensive portfolio analytics:
- * - Standard Google Analytics for web metrics
- * - Custom portfolio metrics for DevOps demonstration
- *
- * This showcases advanced monitoring capabilities and engineering skills
- * through real-world implementation of observability patterns.
- */
 class AnalyticsService {
-  private isClient: boolean; // Client-side execution flag
-  private isGAEnabled: boolean; // Google Analytics availability
-  private startTime: number; // Session start timestamp
-  private pageViewsSent: Set<string>; // Deduplication for page views
+  private isClient = typeof window !== 'undefined';
+  private startTime = Date.now();
+  private currentPath?: string;
+  private googlePageSent = false;
 
-  /**
-   * Initialize analytics service with environment detection
-   * Sets up tracking capabilities and session management
-   */
-  constructor() {
-    this.isClient = typeof window !== 'undefined';
-    this.isGAEnabled = this.isClient && 'gtag' in window;
-    this.startTime = Date.now();
-    this.pageViewsSent = new Set();
-  }
-
-  // Google Analytics Events (existing functionality enhanced)
-  private sendGAEvent(event: AnalyticsEvent): void {
-    if (this.isGAEnabled) {
-      (window as any).gtag('event', event.event_name, event.parameters);
-    }
-  }
-
-  // Custom Metrics API (new functionality)
   private async sendCustomMetric(metric: CustomMetric): Promise<void> {
     if (!this.isClient) return;
 
@@ -94,7 +41,7 @@ class AnalyticsService {
   // Combined tracking method
   private track(gaEvent: AnalyticsEvent, customMetric?: CustomMetric): void {
     // Send to Google Analytics
-    this.sendGAEvent(gaEvent);
+    googleEvent(gaEvent.event_name, gaEvent.parameters);
 
     // Send to custom metrics API
     if (customMetric) {
@@ -102,33 +49,19 @@ class AnalyticsService {
     }
   }
 
-  // Page View Tracking
-  trackPageView(page: string, title?: string): void {
-    const pageKey = `${page}-${title || 'untitled'}`;
-
-    // Avoid duplicate page views in same session
-    if (this.pageViewsSent.has(pageKey)) return;
-    this.pageViewsSent.add(pageKey);
-
-    this.track(
-      {
-        event_name: 'page_view',
-        parameters: {
-          page_title: title,
-          page_location: this.isClient ? window.location.href : '',
-          page_path: page,
-          engagement_time_msec: Date.now() - this.startTime,
-        },
-      },
-      {
+  // A route revisit is a new view. Granting consent mid-visit only adds the Google view.
+  trackPageView(page: string, title: string, restored = false): void {
+    if (this.currentPath !== page || restored) {
+      this.currentPath = page;
+      this.googlePageSent = false;
+      void this.sendCustomMetric({
         metric_type: 'page_view',
-        metadata: {
-          page: this.getPageType(page),
-          title: title,
-          timestamp: Date.now(),
-        },
-      }
-    );
+        metadata: { page: this.getPageType(page), title, timestamp: Date.now() },
+      });
+    }
+    if (!this.googlePageSent) {
+      this.googlePageSent = googleEvent('page_view', { page_title: title, page_path: page });
+    }
   }
 
   /**
@@ -162,24 +95,9 @@ class AnalyticsService {
     );
   }
 
-  // Contact Form Tracking
-  trackContactSubmission(method: string = 'email'): void {
-    this.track(
-      {
-        event_name: 'contact_submission',
-        parameters: {
-          method: method,
-          timestamp: Date.now(),
-        },
-      },
-      {
-        metric_type: 'contact_submission',
-        metadata: {
-          method: method,
-          timestamp: Date.now(),
-        },
-      }
-    );
+  // The server already counts successful deliveries in /api/metrics.
+  trackContactSubmission(): void {
+    googleEvent('contact_submission', { method: 'portfolio_form' });
   }
 
   // Project Detail View Tracking
@@ -278,9 +196,9 @@ class AnalyticsService {
     if (!this.isClient) return;
 
     // Track performance metrics after page load
-    window.addEventListener('load', () => {
-      setTimeout(() => this.trackPerformanceMetrics(), 1000);
-    });
+    const measure = () => setTimeout(() => this.trackPerformanceMetrics(), 1000);
+    if (document.readyState === 'complete') measure();
+    else window.addEventListener('load', measure, { once: true });
 
     // Track page visibility changes for engagement
     document.addEventListener('visibilitychange', () => {

@@ -14,4 +14,4 @@ Read-only contact page renders at both sizes and themes with no browser candidat
 
 ## Prerequisites and limits
 
-Never submit, click mailto, or test delivery here. The browser driver blocks non-GET/HEAD `/api/contact` requests, but the sweep does not deliberately exercise that block. SMTP, server-side validation, abuse protection, and actual delivery remain untested.
+Never submit, click mailto, or test delivery here. The browser driver blocks non-GET/HEAD requests to `/api/contact`, `/__forms` and `/__forms.html`, but the sweep does not deliberately exercise that block. Run `bun run test:delivery` for offline checks of the API. Confirm persistence and email notification separately on Netlify with a labelled test. No scheduled smoke run should submit the form.

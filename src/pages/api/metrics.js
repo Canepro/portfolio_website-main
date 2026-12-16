@@ -1,37 +1,6 @@
-/**
- * @fileoverview Portfolio Metrics API - Prometheus Exporter
- *
- * This API endpoint serves as a custom Prometheus exporter for portfolio-specific metrics.
- * It demonstrates advanced DevOps monitoring skills by implementing:
- *
- * 1. Prometheus-compatible metrics format
- * 2. Custom business logic metrics (demo clicks, engagement)
- * 3. Real-time metrics collection and aggregation
- * 4. Google Analytics integration bridge
- * 5. REST API for metrics updates from client-side
- *
- * Endpoint: GET /api/metrics (Prometheus scraping)
- * Endpoint: POST /api/metrics (Client metric updates)
- *
- * Integration: Grafana Alloy scrapes this endpoint every 30s for Grafana Cloud
- *
- * @author Portfolio Metrics System
- * @version 1.0.0
- */
-
-const { GoogleAnalyticsBridge } = require('../../lib/ga-bridge');
-
-/**
- * In-memory metrics storage for portfolio analytics
- *
- * This object stores real-time metrics that demonstrate custom business logic
- * tracking capabilities. In a production high-traffic scenario, this would
- * be backed by a database (Redis, InfluxDB, etc.) for persistence and scaling.
- *
- * For portfolio demonstration purposes, in-memory storage showcases the
- * Prometheus metrics format and real-time collection capabilities.
- */
-let portfolioMetrics = {
+// The public exporter counts events in this function instance only.
+// Google Analytics collects browser events separately and keeps reports private.
+const portfolioMetrics = {
   // ========================================
   // PAGE VIEW METRICS
   // ========================================
@@ -73,7 +42,9 @@ let portfolioMetrics = {
 
 // Helper to convert metrics to Prometheus format
 function toPrometheusFormat(metrics) {
-  const lines = [];
+  const lines = [
+    '# Counters reset when this instance restarts. View GA4 reports in Google Analytics.',
+  ];
 
   // Add help and type comments for key metrics
   lines.push('# HELP portfolio_page_views_total Total number of page views');
@@ -129,7 +100,7 @@ function toPrometheusFormat(metrics) {
   lines.push('# TYPE portfolio_last_updated_timestamp gauge');
   lines.push(`portfolio_last_updated_timestamp ${metrics.last_updated}`);
 
-  return lines.join('\n');
+  return lines.join('\n') + '\n';
 }
 
 export default async function handler(req, res) {
@@ -137,26 +108,9 @@ export default async function handler(req, res) {
 
   switch (method) {
     case 'GET':
-      // Return metrics in Prometheus format
-      try {
-        res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-
-        // Get local portfolio metrics
-        const localMetrics = toPrometheusFormat(portfolioMetrics);
-
-        // Get GA4 metrics
-        const gaBridge = new GoogleAnalyticsBridge();
-        const gaMetrics = await gaBridge.getMetricsForPrometheus();
-
-        // Combine both metric sets
-        const combinedMetrics = `${localMetrics}\n\n# Google Analytics Metrics\n${gaMetrics}`;
-
-        res.status(200).send(combinedMetrics);
-      } catch (error) {
-        console.error('Error generating metrics:', error);
-        res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-        res.status(200).send(toPrometheusFormat(portfolioMetrics));
-      }
+      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-store');
+      res.status(200).send(toPrometheusFormat(portfolioMetrics));
       break;
 
     case 'POST':

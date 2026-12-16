@@ -67,7 +67,11 @@ Notes:
 
 Configure these in your deployment platform's environment settings:
 
-#### Required for Contact Form
+#### Contact form
+
+On Netlify, enable form detection before deploying. The build uses Netlify's own deploy URL for the static form in `public/__forms.html`. After deployment, check that `portfolio-contact` is listed in Forms. Set up one email notification for verified submissions to this form and confirm the recipient. Keep the direct email link on the contact page.
+
+For a separate host, set the SMTP variables below. The service uses one delivery method per request. It never retries a Netlify submission by email.
 
 ```bash
 # SMTP Configuration
@@ -84,10 +88,8 @@ CONTACT_TO=recipient@example.com         # Fallback recipient
 # Analytics
 NEXT_PUBLIC_GA_ID=G-XXXXXXXXXX          # Google Analytics
 
-# Portfolio Metrics & Grafana Integration
-GA_PROPERTY_ID=123456789                # GA4 Property ID (optional)
-GA_CREDENTIALS=path/to/credentials.json  # GA4 API credentials (optional)
-PROMETHEUS_SCRAPE_ENABLED=true          # Enable Prometheus scraping
+# Set the measurement ID in the production build context only.
+# The public metrics endpoint needs no Google credentials.
 
 # GitHub API (increases rate limits)
 GITHUB_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxx
@@ -144,27 +146,11 @@ bun run start
 
 ### Common Issues
 
-#### Contact Form Errors
+#### Contact form errors
 
-**Problem**: Contact form returns 500 error
+Check the deployment and Forms inbox first, including spam. If a submission is present but the notification is missing, check the recipient and form selection. Avoid resubmitting the same message. If the service returns an error the visitor can still copy the message and use the email link.
 
-**Solutions**:
-
-1. Verify SMTP environment variables are set correctly
-2. Check email credentials and port settings
-3. Test SMTP settings with a simple email client
-4. Ensure `CONTACT_TO` email is valid
-
-**Debug Steps**:
-
-```bash
-# Check environment variables
-echo $CONTACT_SMTP_HOST
-echo $CONTACT_SMTP_PORT
-
-# Test SMTP connection
-telnet $CONTACT_SMTP_HOST $CONTACT_SMTP_PORT
-```
+Run `bun run test:delivery` for offline delivery and reporting checks. The normal UI sweep never sends a message. Verify real delivery separately with one labelled submission and match it in both Forms and the receiving mailbox. On other hosts, check the SMTP configuration and the redacted error category in function logs.
 
 #### Build Failures
 
@@ -230,9 +216,8 @@ curl http://localhost:3000/api/metrics
 # Check if analytics tracking is working
 # Open browser dev tools → Network → Look for POST requests to /api/metrics
 
-# Verify GA4 integration (if configured)
-echo $GA_PROPERTY_ID
-echo $GA_CREDENTIALS
+# Check Google Analytics separately in the web stream’s Realtime report.
+
 ```
 
 **Problem**: Grafana not showing portfolio metrics
@@ -249,32 +234,11 @@ echo $GA_CREDENTIALS
 **Solutions**:
 
 1. Check browser console for JavaScript errors
-2. Verify Google Analytics is loaded (`gtag` function available)
+2. After opting in, verify a page view in Google Analytics Realtime
 3. Test with browser dev tools → Network tab
 4. Ensure demo buttons have correct click handlers
 
-**Problem**: GA4 metrics showing sample data instead of real data
-
-**Solutions**:
-
-1. Set up Google Analytics Data API credentials
-2. Configure `GA_PROPERTY_ID` and `GA_CREDENTIALS` environment variables
-3. Install GA4 API dependencies: `bun add @google-analytics/data`
-4. Update the GA bridge service with real API calls
-
-**Debug GA4 Integration**:
-
-```bash
-# Check if GA4 is configured
-echo "GA Property ID: $GA_PROPERTY_ID"
-ls -la $GA_CREDENTIALS  # Check credentials file exists
-
-# Test GA4 API connection (requires setup)
-node -e "
-const { BetaAnalyticsDataClient } = require('@google-analytics/data');
-console.log('GA4 API available:', !!BetaAnalyticsDataClient);
-"
-```
+**Google Analytics** needs a production build with `NEXT_PUBLIC_GA_ID` and a visitor who selects Allow at the bottom of the page. Check the [measurement settings](./PORTFOLIO_METRICS_SETUP.md) and the Realtime report. The public endpoint only reports events seen by that running function.
 
 ### Performance Issues
 
@@ -318,7 +282,7 @@ The portfolio now includes a comprehensive metrics endpoint that serves data in 
 - Project detail page views
 - Performance metrics (page load time, bounce rate)
 - Unique visitors and active users
-- Google Analytics data integration (when configured)
+- Process-local counts that reset on cold starts
 
 **Usage with Prometheus**:
 
@@ -385,7 +349,7 @@ Before deploying to production:
 - [ ] **Build Success**: `bun run build` completes without errors
 - [ ] **All Pages Generate**: 18 pages build successfully
 - [ ] **Environment Variables**: All required env vars configured
-- [ ] **Contact Form**: Test with proper SMTP settings (if enabled)
+- [ ] **Contact Form**: Confirm receipt in Forms and the notification inbox
 - [ ] **Performance**: Lighthouse score > 90
 - [ ] **Accessibility**: No accessibility violations
 - [ ] **SEO**: Meta tags and structured data present
@@ -466,22 +430,19 @@ The portfolio includes a comprehensive metrics collection system that integrates
 
 #### Dashboard Panels Recommendations
 
-**Panel 1: Real-time Visitors**
+**Panel 1. Page views by page type**
 
 ```promql
-# Query: Current active users
-ga4_active_users
-
-# Panel Type: Stat
-# Display: Current value with trend
-# Refresh: 30s
+portfolio_page_views
 ```
+
+These counters can reset or vary between function instances. Use GA4 for reports on consenting visitors.
 
 **Panel 2: Daily Engagement Metrics**
 
 ```promql
-# Query: Page views today
-ga4_daily_page_views
+# Page views in the current instance
+portfolio_page_views_total
 
 # Query: Demo clicks today
 sum(portfolio_demo_clicks)
@@ -501,24 +462,10 @@ portfolio_demo_clicks{demo_type="dashboard"}
 # Display: Demo engagement comparison
 ```
 
-**Panel 4: Portfolio Performance**
+**Panel 4. Local page load time**
 
 ```promql
-# Query: Page load performance
-ga4_performance_metrics{metric="page_load_time"}
-ga4_performance_metrics{metric="first_contentful_paint"}
-
-# Panel Type: Gauge
-# Thresholds: Green < 1000ms, Yellow < 2000ms, Red > 2000ms
-```
-
-**Panel 5: Geographic Distribution**
-
-```promql
-# Query: Unique countries
-ga4_unique_countries
-
-# Panel Type: Stat with map (if available)
+portfolio_performance_metrics{type="avg_page_load_time_ms"}
 ```
 
 #### Prometheus Scraping Configuration
@@ -571,7 +518,7 @@ portfolio_engagement_metrics{type="contact_submissions"}
 
 ```promql
 # Page load time SLA (< 3 seconds)
-(ga4_performance_metrics{metric="page_load_time"} < 3000) * 100
+(portfolio_performance_metrics{type="avg_page_load_time_ms"} < 3000) * 100
 
 # Uptime monitoring (if external monitoring added)
 up{job="portfolio-metrics"} * 100
@@ -602,7 +549,7 @@ Create alerts for important metrics:
 ```yaml
 # High page load time alert
 - alert: HighPageLoadTime
-  expr: ga4_performance_metrics{metric="page_load_time"} > 5000
+  expr: portfolio_performance_metrics{type="avg_page_load_time_ms"} > 5000
   for: 2m
   labels:
     severity: warning

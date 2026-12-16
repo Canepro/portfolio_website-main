@@ -17,7 +17,7 @@ function isRateLimited(ip) {
 }
 
 function sanitizeText(input = '') {
-  const str = String(input).slice(0, 5000);
+  const str = String(input);
   return str.replace(/[\u0000-\u001F\u007F]/g, '').trim();
 }
 
@@ -63,6 +63,56 @@ function getTrustedBaseUrl() {
   return null;
 }
 
+async function sendEmail({ name, email, message }) {
+  const host = process.env.CONTACT_SMTP_HOST;
+  const port = Number(process.env.CONTACT_SMTP_PORT || '587');
+  const user = process.env.CONTACT_SMTP_USER;
+  const pass = process.env.CONTACT_SMTP_PASS;
+  const to = process.env.CONTACT_TO || 'vincentmogah@outlook.com';
+
+  if (!host || !user || !pass) {
+    throw new Error('Email not configured');
+  }
+
+  const transporter = nodemailer.createTransport({
+    host,
+    port,
+    secure: port === 465,
+    auth: { user, pass },
+  });
+
+  await transporter.sendMail({
+    from: `Portfolio Contact <${user}>`,
+    to,
+    replyTo: email,
+    subject: `New message from ${name}`,
+    text: message,
+    html: `<p><strong>Name:</strong> ${escapeHtml(name)}</p>
+             <p><strong>Email:</strong> ${escapeHtml(email)}</p>
+             <p><strong>Message:</strong></p>
+             <p>${escapeHtml(message).replace(/\n/g, '<br/>')}</p>`,
+  });
+}
+
+async function submitForm(origin, fields) {
+  // Use this build's own Netlify site, never a destination from a visitor.
+  const target = new URL('/__forms.html', origin);
+  if (target.protocol !== 'https:' || !target.hostname.endsWith('.netlify.app')) {
+    throw new Error('Invalid form origin');
+  }
+  const response = await fetch(target, {
+    method: 'POST',
+    redirect: 'error',
+    body: new URLSearchParams({ 'form-name': 'portfolio-contact', ...fields }),
+    signal: AbortSignal.timeout(10000),
+  });
+  // An unprocessed static file is not a submission receipt.
+  if (!response.ok || /<form\b/i.test(await response.text())) {
+    console.error('Contact form was not accepted', response.status);
+    throw new Error('Form not accepted');
+  }
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
@@ -78,69 +128,53 @@ export default async function handler(req, res) {
   }
 
   const { name, email, message } = req.body || {};
-
-  if (!name || !email || !message) {
+  if (![name, email, message].every(value => typeof value === 'string' && value.trim())) {
     return res.status(400).json({ error: 'Missing fields' });
   }
-
-  if (!isValidEmail(email)) {
+  if (name.length > 200 || email.length > 320 || message.length > 5000) {
+    return res.status(400).json({ error: 'Message or contact details too long' });
+  }
+  if (!isValidEmail(email.trim()) || /[\r\n]/.test(email)) {
     return res.status(400).json({ error: 'Invalid email' });
   }
 
-  const safeName = sanitizeText(name).slice(0, 200);
-  const safeEmail = sanitizeText(email).slice(0, 320);
-  const safeMessage = sanitizeText(message).slice(0, 5000);
-
+  const cleanName = sanitizeText(name);
+  if (!cleanName) return res.status(400).json({ error: 'Missing name' });
+  const fields = {
+    name: cleanName,
+    email: email.trim(),
+    message: message.trim(),
+  };
+  const origin = process.env.NETLIFY_FORM_ORIGIN;
   try {
-    const host = process.env.CONTACT_SMTP_HOST;
-    const port = Number(process.env.CONTACT_SMTP_PORT || '587');
-    const user = process.env.CONTACT_SMTP_USER;
-    const pass = process.env.CONTACT_SMTP_PASS;
-    const to = process.env.CONTACT_TO || 'vincentmogah@outlook.com';
-
-    if (!host || !user || !pass) {
-      return res.status(500).json({ error: 'Email not configured' });
-    }
-
-    const transporter = nodemailer.createTransport({
-      host,
-      port,
-      secure: port === 465,
-      auth: { user, pass },
-    });
-
-    await transporter.sendMail({
-      from: `Portfolio Contact <${user}>`,
-      to,
-      replyTo: safeEmail,
-      subject: `New message from ${safeName}`,
-      text: safeMessage,
-      html: `<p><strong>Name:</strong> ${escapeHtml(safeName)}</p>
-             <p><strong>Email:</strong> ${escapeHtml(safeEmail)}</p>
-             <p><strong>Message:</strong></p>
-             <p>${escapeHtml(safeMessage).replace(/\n/g, '<br/>')}</p>`,
-    });
-
-    // Track successful contact form submission
-    try {
-      const base = getTrustedBaseUrl();
-      if (base) {
-        await fetch(new URL('/api/metrics', base), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            metric_type: 'contact_submission',
-            metadata: { method: 'email', timestamp: Date.now() },
-          }),
-        });
-      }
-    } catch (analyticsError) {
-      // Don't fail the contact form if analytics fails
-      console.warn('Failed to track contact submission:', analyticsError);
-    }
-
-    return res.status(200).json({ ok: true });
+    if (origin) await submitForm(origin, fields);
+    else await sendEmail(fields);
   } catch (err) {
-    return res.status(500).json({ error: 'Failed to send' });
+    // Never log visitor data, mail addresses or raw provider errors.
+    const reason = ['EAUTH', 'ETIMEDOUT', 'ECONNECTION', 'ESOCKET', 'EENVELOPE'].includes(err?.code)
+      ? err.code
+      : 'delivery_error';
+    console.error('Contact delivery failed', origin ? 'forms' : 'smtp', reason);
+    return res.status(502).json({ error: 'Failed to send' });
   }
+
+  // A metrics failure must never make a visitor resend an accepted message.
+  try {
+    const base = origin || getTrustedBaseUrl();
+    if (base) {
+      await fetch(new URL('/api/metrics', base), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(1500),
+        body: JSON.stringify({
+          metric_type: 'contact_submission',
+          metadata: { method: origin ? 'netlify' : 'email', timestamp: Date.now() },
+        }),
+      });
+    }
+  } catch {
+    console.warn('Contact metric unavailable');
+  }
+
+  return res.status(200).json({ ok: true });
 }

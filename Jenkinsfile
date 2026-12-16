@@ -109,11 +109,12 @@ spec:
       }
     }
 
-    stage('UI Smoke Contracts') {
+    stage('Delivery and UI contracts') {
       steps {
         sh '''
           set -eu
           export PATH="$HOME/.bun/bin:$PATH"
+          bun run test:delivery
           bun run smoke:ui:contracts
         '''
       }
