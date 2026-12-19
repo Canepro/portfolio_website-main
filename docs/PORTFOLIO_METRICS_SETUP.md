@@ -202,7 +202,7 @@ Set the production build variable `NEXT_PUBLIC_GA_ID` to the web stream measurem
 
 In Enhanced Measurement, disable page views on browser history changes, form interactions and site search. The app records route changes itself and reports a contact submission only after the server confirms acceptance. These settings avoid duplicate page views, unconfirmed submissions and search terms.
 
-Check a fresh private window before opting in. There should be no Google tag request. Select Allow, visit another page and verify the page views in Realtime. Select Decline and confirm subsequent visits stop generating Google requests. Check local counters separately.
+Check a fresh private window before opting in. There should be no Google tag request. Select Allow, confirm the bar collapses to the saved status, visit another page and verify the page views in Realtime. Select Change, then Decline, and confirm subsequent visits stop generating Google requests. Check local counters separately.
 
 ## 🧪 Step 5: Testing & Validation
 
