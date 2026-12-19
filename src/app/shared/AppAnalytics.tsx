@@ -1,17 +1,19 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Script from 'next/script';
 import { usePathname } from 'next/navigation';
 
-import { Button } from '@/components/ui/button';
+import GoogleConsentBar, {
+  type ConsentChoice,
+  type ConsentSaveState,
+} from '@/app/shared/GoogleConsentBar';
 import { analytics } from '@/lib/analytics';
 import { googleId, setGoogleConsent } from '@/lib/google-analytics';
 
 const preference = 'portfolio-ga';
-type Choice = 'allow' | 'decline';
 
-function readChoice() {
+function readChoice(): ConsentChoice | null {
   try {
     const value = localStorage.getItem(preference);
     if (value === 'allow' || value === 'decline') return value;
@@ -28,20 +30,33 @@ const init = {
 
 export default function AppAnalytics() {
   const pathname = usePathname();
-  const [choice, setChoice] = useState<Choice | null>();
+  const [choice, setChoice] = useState<ConsentChoice | null>();
+  const [editing, setEditing] = useState(false);
+  const [saveState, setSaveState] = useState<ConsentSaveState>(null);
+  const sessionChoiceRef = useRef<ConsentChoice | null>(null);
 
-  function applyChoice(next: Choice | null) {
-    setGoogleConsent(next === 'allow');
-    setChoice(next);
-  }
-
-  function choose(next: Choice) {
+  function choose(next: ConsentChoice) {
+    let nextSaveState: ConsentSaveState = 'saved';
     try {
       localStorage.setItem(preference, next);
     } catch {
-      // Keep the choice in memory for this page if storage is unavailable.
+      // Keep the choice in memory for this visit if storage is unavailable.
+      nextSaveState = 'session-only';
     }
-    applyChoice(next);
+    sessionChoiceRef.current = nextSaveState === 'session-only' ? next : null;
+    setGoogleConsent(next === 'allow');
+    setChoice(next);
+    setEditing(false);
+    setSaveState(nextSaveState);
+  }
+
+  function openEditor() {
+    setSaveState(prev => (prev === 'saved' ? null : prev));
+    setEditing(true);
+  }
+
+  function cancelEditing() {
+    setEditing(false);
   }
 
   // 1) Grafana Faro init (once)
@@ -83,19 +98,35 @@ export default function AppAnalytics() {
   }, []);
 
   useEffect(() => {
+    function syncChoice(next: ConsentChoice | null, nextSaveState: ConsentSaveState = null) {
+      setGoogleConsent(next === 'allow');
+      setChoice(next);
+      setEditing(false);
+      setSaveState(nextSaveState);
+    }
+
     if (!init.custom) {
       init.custom = true;
       analytics.initializeTracking();
     }
-    if (googleId) applyChoice(readChoice());
+    if (googleId) syncChoice(readChoice());
 
     function sync(event: StorageEvent) {
-      if (googleId && (!event.key || event.key === preference)) applyChoice(readChoice());
+      if (googleId && (!event.key || event.key === preference)) {
+        sessionChoiceRef.current = null;
+        syncChoice(readChoice());
+      }
     }
 
     function restore(event: PageTransitionEvent) {
       if (!event.persisted) return;
-      if (googleId) applyChoice(readChoice());
+      if (googleId) {
+        if (sessionChoiceRef.current !== null) {
+          syncChoice(sessionChoiceRef.current, 'session-only');
+        } else {
+          syncChoice(readChoice());
+        }
+      }
       analytics.trackPageView(location.pathname, document.title, true);
     }
 
@@ -108,33 +139,26 @@ export default function AppAnalytics() {
   }, []);
 
   useEffect(() => {
+    setSaveState(prev => (prev === 'saved' ? null : prev));
+    setEditing(false);
+  }, [pathname]);
+
+  useEffect(() => {
     if (pathname) analytics.trackPageView(pathname, document.title);
   }, [pathname, choice]);
 
   if (!googleId || choice === undefined) return null;
 
   return (
-    <section aria-label="Google Analytics" className="border-t border-border text-sm">
-      <div className="site-frame flex flex-wrap items-center justify-between gap-4 py-5">
-        <p className="max-w-xl text-muted-foreground" id="analytics-purpose">
-          Allow Google Analytics cookies to measure visits, clicks, downloads, page speed and
-          successful contact requests? Your message stays private.
-        </p>
-        <div className="flex gap-2" role="group" aria-labelledby="analytics-purpose">
-          {(['allow', 'decline'] as const).map(option => (
-            <Button
-              key={option}
-              type="button"
-              variant="outline"
-              className="h-11 min-w-24 underline-offset-4 aria-pressed:border-ring aria-pressed:text-ring aria-pressed:underline"
-              aria-pressed={choice === option}
-              onClick={() => choose(option)}
-            >
-              {option === 'allow' ? 'Allow' : 'Decline'}
-            </Button>
-          ))}
-        </div>
-      </div>
+    <>
+      <GoogleConsentBar
+        choice={choice}
+        editing={editing}
+        saveState={saveState}
+        onChoose={choose}
+        onEdit={openEditor}
+        onCancel={cancelEditing}
+      />
       {choice === 'allow' && (
         <Script
           src={`https://www.googletagmanager.com/gtag/js?id=${googleId}`}
@@ -142,6 +166,6 @@ export default function AppAnalytics() {
           referrerPolicy="no-referrer"
         />
       )}
-    </section>
+    </>
   );
 }
