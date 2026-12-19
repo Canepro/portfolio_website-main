@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,7 +24,7 @@ if (outDir) await mkdir(outDir, { recursive: true });
 
 function runCmd(cmd, cmdArgs, cwd, env) {
   return new Promise((resolvePromise, reject) => {
-    const child = spawn(cmd, cmdArgs, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(cmd, cmdArgs, { cwd, env, stdio: ['ignore', 'ignore', 'pipe'] });
     let stderr = '';
     child.stderr.on('data', chunk => {
       stderr += chunk;
@@ -117,7 +117,7 @@ await runCmd('bun', ['run', 'build'], repoDir, buildEnv);
 const server = spawn('bun', ['run', 'start', '-H', '127.0.0.1', '-p', String(port)], {
   cwd: repoDir,
   env: buildEnv,
-  stdio: ['ignore', 'pipe', 'pipe'],
+  stdio: ['ignore', 'ignore', 'ignore'],
 });
 
 let browser;
@@ -160,7 +160,10 @@ try {
     const changeBtn = sec.getByRole('button', { name: /Change/i });
     assert.ok(await changeBtn.isVisible(), 'Change button must appear after clicking Allow');
     assert.equal(await sec.getByRole('button', { name: 'Allow' }).count(), 0);
-    assert.equal((await sec.locator('[role="status"]').textContent())?.trim(), 'Analytics allowed. Saved.');
+    assert.equal(
+      (await sec.locator('[role="status"]').textContent())?.trim(),
+      'Analytics allowed. Saved.'
+    );
     // Ensure status text is not duplicated in the accessibility tree / DOM
     assert.equal((await sec.textContent())?.trim(), 'Analytics allowed. Saved.Change');
     assert.ok(gtagRequests.length >= 1, 'gtag script must load after Allow');
@@ -174,7 +177,10 @@ try {
     // Reload persists collapsed state without transient "Saved."
     await page.reload({ waitUntil: 'networkidle' });
     await sec.waitFor({ state: 'visible' });
-    assert.equal((await sec.locator('[role="status"]').textContent())?.trim(), 'Analytics allowed.');
+    assert.equal(
+      (await sec.locator('[role="status"]').textContent())?.trim(),
+      'Analytics allowed.'
+    );
     assert.notEqual(
       await page.evaluate(() => document.activeElement?.tagName),
       'BUTTON',
@@ -212,13 +218,19 @@ try {
     await sec.getByRole('button', { name: 'Cancel' }).click();
     assert.ok(await changeBtn.isVisible());
     assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), 'Change');
-    assert.equal((await sec.locator('[role="status"]').textContent())?.trim(), 'Analytics allowed.');
+    assert.equal(
+      (await sec.locator('[role="status"]').textContent())?.trim(),
+      'Analytics allowed.'
+    );
 
     // Reopen and switch to Decline -> collapses, disables GA, persists across reload
     await changeBtn.click();
     await sec.getByRole('button', { name: 'Decline' }).click();
     await page.waitForTimeout(150);
-    assert.equal((await sec.locator('[role="status"]').textContent())?.trim(), 'Analytics declined. Saved.');
+    assert.equal(
+      (await sec.locator('[role="status"]').textContent())?.trim(),
+      'Analytics declined. Saved.'
+    );
     assert.equal(await page.evaluate(() => window['ga-disable-G-SMOKETEST1']), true);
     assert.equal(await page.evaluate(() => localStorage.getItem('portfolio-ga')), 'decline');
     assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), 'Change');
@@ -228,7 +240,10 @@ try {
     await page.reload({ waitUntil: 'networkidle' });
     await sec.waitFor({ state: 'visible' });
     assert.equal(gtagRequests.length, gtagBeforeReload, 'No gtag request on reload when declined');
-    assert.equal((await sec.locator('[role="status"]').textContent())?.trim(), 'Analytics declined.');
+    assert.equal(
+      (await sec.locator('[role="status"]').textContent())?.trim(),
+      'Analytics declined.'
+    );
 
     // Cross-tab storage clear reopens undecided prompt
     await page.evaluate(() => {
@@ -315,9 +330,7 @@ try {
             });
             return {
               overflow: document.documentElement.scrollWidth - window.innerWidth,
-              statusRect: statusRect
-                ? { top: statusRect.top, height: statusRect.height }
-                : null,
+              statusRect: statusRect ? { top: statusRect.top, height: statusRect.height } : null,
               btns,
             };
           });
@@ -366,7 +379,11 @@ try {
     checks.push({ name: 'responsive-widths-and-themes', ok: true });
   }
 
-  const report = { ok: true, port, checks, captures };
+  const revision = execFileSync('git', ['rev-parse', 'HEAD'], {
+    cwd: repoDir,
+    encoding: 'utf8',
+  }).trim();
+  const report = { ok: true, revision, port, checks, captures };
   if (outDir) {
     await writeFile(resolve(outDir, 'consent-report.json'), JSON.stringify(report, null, 2));
   }
