@@ -17,6 +17,7 @@
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md}\"",
     "prepare": "node scripts/prepare-husky.js",
     "test:delivery": "bun scripts/contact-delivery.test.mjs && bun scripts/ga-reporting.test.mjs && bun scripts/google-consent.test.mjs",
+    "verify:consent": "node scripts/verify-analytics-consent.mjs",
     "verify:portfolio": "node scripts/verify-portfolio.mjs",
     "smoke:ui": "node scripts/ui-smoke.mjs",
     "smoke:ui:contracts": "node --test scripts/ui-smoke-contracts.test.mjs"
