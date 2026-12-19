@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:net';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
@@ -36,18 +37,60 @@ function runCmd(cmd, cmdArgs, cwd, env) {
   });
 }
 
-async function waitForServer(url, timeoutMs = 30_000) {
-  const start = Date.now();
-  while (Date.now() - start < timeoutMs) {
-    try {
-      const res = await fetch(url);
-      if (res.status === 200) return;
-    } catch {
-      // retry until the server binds
+function assertPortFree(targetPort) {
+  return new Promise((resolvePromise, reject) => {
+    const probe = createServer();
+    probe.unref();
+    probe.once('error', error => {
+      reject(
+        new Error(`Port 127.0.0.1:${targetPort} is already in use (${error.code || error.message})`)
+      );
+    });
+    probe.listen(targetPort, '127.0.0.1', () => {
+      probe.close(closeError => {
+        if (closeError) reject(closeError);
+        else resolvePromise();
+      });
+    });
+  });
+}
+
+async function waitForServer(url, child, timeoutMs = 30_000) {
+  let exitFailure = null;
+  const onExit = (code, signal) => {
+    exitFailure = new Error(`Server exited before becoming ready (code=${code}, signal=${signal})`);
+  };
+  const onError = error => {
+    exitFailure = error;
+  };
+  child.once('exit', onExit);
+  child.once('error', onError);
+
+  try {
+    const start = Date.now();
+    while (Date.now() - start < timeoutMs) {
+      if (exitFailure) throw exitFailure;
+      if (child.exitCode !== null) {
+        throw new Error(`Server exited before becoming ready (code=${child.exitCode})`);
+      }
+      try {
+        const res = await fetch(url);
+        if (res.status === 200) {
+          if (exitFailure || child.exitCode !== null) {
+            throw exitFailure ?? new Error(`Server exited during startup (code=${child.exitCode})`);
+          }
+          return;
+        }
+      } catch {
+        // retry until the server binds
+      }
+      await new Promise(r => setTimeout(r, 250));
     }
-    await new Promise(r => setTimeout(r, 250));
+    throw new Error(`Timed out waiting for ${url}`);
+  } finally {
+    child.off('exit', onExit);
+    child.off('error', onError);
   }
-  throw new Error(`Timed out waiting for ${url}`);
 }
 
 async function attachOriginProxy(context, gtagRequests) {
@@ -112,7 +155,9 @@ const buildEnv = {
   NEXT_TELEMETRY_DISABLED: '1',
 };
 
+await assertPortFree(port);
 await runCmd('bun', ['run', 'build'], repoDir, buildEnv);
+await assertPortFree(port);
 
 const server = spawn('bun', ['run', 'start', '-H', '127.0.0.1', '-p', String(port)], {
   cwd: repoDir,
@@ -124,7 +169,7 @@ let browser;
 const checks = [];
 
 try {
-  await waitForServer(`http://127.0.0.1:${port}/`);
+  await waitForServer(`http://127.0.0.1:${port}/`, server);
   browser = await chromium.launch({ headless: true });
 
   // 1. Primary interactive flow, keyboard navigation, focus management, reload, and storage sync
@@ -260,7 +305,7 @@ try {
     await context.close();
   }
 
-  // 2. Storage-blocked failure path
+  // 2. Storage-blocked failure path (including bfcache pageshow preserving visit-only Decline over stale stored Allow)
   {
     const gtagRequests = [];
     const context = await browser.newContext({
@@ -270,6 +315,7 @@ try {
     });
     await attachOriginProxy(context, gtagRequests);
     await context.addInitScript(() => {
+      localStorage.setItem('portfolio-ga', 'allow');
       Storage.prototype.setItem = () => {
         throw new DOMException('Blocked', 'QuotaExceededError');
       };
@@ -277,13 +323,12 @@ try {
     const page = await context.newPage();
     await page.goto('https://portfolio.canepro.me/', { waitUntil: 'networkidle' });
     const sec = page.locator('section[aria-label="Google Analytics"]');
-    await sec.getByRole('button', { name: 'Allow' }).click();
-    await page.waitForTimeout(100);
     assert.equal(
       (await sec.locator('[role="status"]').textContent())?.trim(),
-      'Analytics allowed for this visit.'
+      'Analytics allowed.'
     );
     assert.ok(gtagRequests.length >= 1);
+
     await sec.getByRole('button', { name: /Change/i }).click();
     await sec.getByRole('button', { name: 'Decline' }).click();
     await page.waitForTimeout(100);
@@ -291,7 +336,28 @@ try {
       (await sec.locator('[role="status"]').textContent())?.trim(),
       'Analytics declined for this visit.'
     );
-    checks.push({ name: 'storage-failure-honest-feedback', ok: true });
+    assert.equal(await page.evaluate(() => window['ga-disable-G-SMOKETEST1']), true);
+
+    // Simulated bfcache restore must keep the visit-only Decline instead of reading stale stored Allow
+    await page.evaluate(() => {
+      window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+    });
+    await page.waitForTimeout(100);
+    assert.equal(
+      (await sec.locator('[role="status"]').textContent())?.trim(),
+      'Analytics declined for this visit.'
+    );
+    assert.equal(await page.evaluate(() => window['ga-disable-G-SMOKETEST1']), true);
+
+    // Switching back to Allow while storage is blocked reports "for this visit."
+    await sec.getByRole('button', { name: /Change/i }).click();
+    await sec.getByRole('button', { name: 'Allow' }).click();
+    await page.waitForTimeout(100);
+    assert.equal(
+      (await sec.locator('[role="status"]').textContent())?.trim(),
+      'Analytics allowed for this visit.'
+    );
+    checks.push({ name: 'storage-failure-and-bfcache-preservation', ok: true });
     await context.close();
   }
 

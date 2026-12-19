@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Script from 'next/script';
 import { usePathname } from 'next/navigation';
 
@@ -33,6 +33,7 @@ export default function AppAnalytics() {
   const [choice, setChoice] = useState<ConsentChoice | null>();
   const [editing, setEditing] = useState(false);
   const [saveState, setSaveState] = useState<ConsentSaveState>(null);
+  const sessionChoiceRef = useRef<ConsentChoice | null>(null);
 
   function choose(next: ConsentChoice) {
     let nextSaveState: ConsentSaveState = 'saved';
@@ -42,6 +43,7 @@ export default function AppAnalytics() {
       // Keep the choice in memory for this visit if storage is unavailable.
       nextSaveState = 'session-only';
     }
+    sessionChoiceRef.current = nextSaveState === 'session-only' ? next : null;
     setGoogleConsent(next === 'allow');
     setChoice(next);
     setEditing(false);
@@ -96,27 +98,35 @@ export default function AppAnalytics() {
   }, []);
 
   useEffect(() => {
-    function syncChoice() {
-      const next = readChoice();
+    function syncChoice(next: ConsentChoice | null, nextSaveState: ConsentSaveState = null) {
       setGoogleConsent(next === 'allow');
       setChoice(next);
       setEditing(false);
-      setSaveState(null);
+      setSaveState(nextSaveState);
     }
 
     if (!init.custom) {
       init.custom = true;
       analytics.initializeTracking();
     }
-    if (googleId) syncChoice();
+    if (googleId) syncChoice(readChoice());
 
     function sync(event: StorageEvent) {
-      if (googleId && (!event.key || event.key === preference)) syncChoice();
+      if (googleId && (!event.key || event.key === preference)) {
+        sessionChoiceRef.current = null;
+        syncChoice(readChoice());
+      }
     }
 
     function restore(event: PageTransitionEvent) {
       if (!event.persisted) return;
-      if (googleId) syncChoice();
+      if (googleId) {
+        if (sessionChoiceRef.current !== null) {
+          syncChoice(sessionChoiceRef.current, 'session-only');
+        } else {
+          syncChoice(readChoice());
+        }
+      }
       analytics.trackPageView(location.pathname, document.title, true);
     }
 
