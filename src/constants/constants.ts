@@ -117,9 +117,9 @@ The public repository includes the Go CLI, embedded bootstrap script, cross-OS b
 - Ingest and validate infra artifacts
 - Rank findings for comparison across runs
 - Optional AI pass for explanation and triage order
-- Remediation stays out of scope for now`,
+- Default workflow recommends next steps without applying changes`,
     image: '/images/signalforge-home-real.png',
-    tags: ['Python', 'React', 'TypeScript', 'Observability', 'OpenTelemetry', 'LLM'],
+    tags: ['Next.js', 'React', 'TypeScript', 'Observability', 'OpenTelemetry', 'LLM'],
     category: 'DevOps',
     featured: false,
     source: 'https://github.com/Canepro/signalforge',
