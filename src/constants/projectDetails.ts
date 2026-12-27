@@ -88,7 +88,7 @@ I [put pattern matching first](/blog/2026-03-28-why-pattern-first-beat-model-fir
 1. Ingest artifacts from observability and platform systems.
 2. Normalize them into comparable findings.
 3. Run one AI pass for explanation and prioritization.
-4. Leave remediation out of scope until the safety model is defined.
+4. Keep the default workflow advisory, with a separate opt-in path for policy-approved action requests.
 
 ## Screenshots
 
@@ -100,27 +100,28 @@ I [put pattern matching first](/blog/2026-03-28-why-pattern-first-beat-model-fir
 
 - Structured findings come first; model output is secondary.
 - Artifacts are normalized before any AI enrichment.
-- A human approves any follow-up action.
+- By default, the external agent requests diagnostics and recommends next steps. In the documented opt-in path, it can request a policy-approved action but cannot author or apply the change. A separate execution agent applies the fixed change after a dry-run; a fresh diagnostic checks the result.
 
 ## Source
 
-- **Repository:** https://github.com/Canepro/signalforge`,
+- **Repository:** https://github.com/Canepro/signalforge
+- **Write-up:** https://portfolio.canepro.me/blog/2026-05-29-giving-an-ai-agent-just-enough-access-in-signalforge`,
     challenges: [
       'Turning messy telemetry into comparable findings without extra noise',
       'Making findings readable enough to act on quickly',
       'Keeping model output in a narrow, reviewable role',
-      'Keeping diagnostics separate from remediation until the safety model is defined',
+      'Separating diagnosis and recommendations from permission to change a workload',
     ],
     solutions: [
       'Strict ingest and normalisation before any AI enrichment',
       'Structured findings stored separately from LLM explanation and ranking',
       'One optional AI pass with explicit trust boundaries',
-      'Humans approve any follow-up action',
+      'Explicit opt-in, a fixed change policy, and a separate execution agent',
     ],
     impact:
-      'Reproducible infra findings with a separate AI explanation pass. Humans approve any action.',
+      'Comparable infrastructure findings with a separate, optional AI explanation pass. The recorded interface shows diagnosis and comparison, not live remediation.',
     technologies: {
-      Backend: ['Python'],
+      'Control plane': ['Next.js', 'TypeScript', 'Bun'],
       Frontend: ['React', 'TypeScript'],
       AI: ['LLM (constrained pass)'],
       Observability: ['OpenTelemetry'],
