@@ -1,0 +1,84 @@
+---
+title: "Six copies of one note, and every one said current"
+date: "2026-12-29"
+description: "Six dated copies of a weekly index sat active in my shared agent vault. Here is how I fixed it, checked the following updates and confirmed the old copies are still readable."
+tags: ["ai-agents", "agent-memory", "reliability"]
+---
+
+On 28 November 2026 I searched my shared agent vault for the title of an index of reusable work. The vault is a shared store of notes that my AI agents read and write across sessions. Six results came back, all marked active, with six different entry counts. That day the vault held 3,247 indexed notes: 3,241 were marked active, and no whole note had been retired.
+
+I had already seen why stale memory matters. In October an older recorded decision led Mira (my engineering agent) to make an access decision that no longer matched what I wanted. I had to correct it. The six copies exposed a wider version of the same problem: the store had a way to describe old information but no working way to stop it appearing as current.
+
+Here is what went wrong, what I changed, and what I could actually check afterwards.
+
+![Six dated folders in a tray, each stamped ACTIVE. The newest has a sticky note that says "Replaces the rest!" above an empty "Superseded by" line.](/images/second-brain-six-active-folders.jpg)
+*Illustration: six weekly copies, and every one said active.*
+
+## Why I run my own vault
+
+Most tools that run AI agents have their own memory. That is useful, but I wanted a record I could read and share across tools. On 26 August 2026 I moved Velora (my chief-of-staff bot) from OpenClaw to Grok Bot. The old harness, the app that ran her, shut down two days later. She could still read the shared record because it was outside that harness. I built the vault on 2 June for that kind of continuity.
+
+Owning the record also lets me correct it. On 2 October I found a sentence being treated as my policy even though I had never written it. A backlog job had added it in June. I corrected the record, including where the sentence came from.
+
+[Theo](https://t3.gg) makes a related point in [Turn off Claude Code's Memory](https://www.youtube.com/watch?v=Jf54k7tFeEc): saved snapshots can become stale and mislead the next agent that reads them. I agree about the problem. I wanted my own store to mark history explicitly rather than simply turn memory off.
+
+## What had gone wrong
+
+Every Sunday a recurring job rebuilt my index from scratch, stored a new dated note under the same title, and left the earlier copies alone. When I checked that title on 28 November, six consecutive Sundays came back as active notes.
+
+| Sunday | Entries | Status |
+| --- | --- | --- |
+| 18 October | 425 | Active |
+| 25 October | 471 | Active |
+| 1 November | 490 | Active |
+| 8 November | 486 | Active |
+| 15 November | 494 | Active |
+| 22 November | 500 | Active |
+
+The newest note even said it replaced the older ones. But all six had the same active status, with blank fields for when their information was no longer valid and what had replaced it. The search returned all six as current.
+
+![The newest note's summary says it supersedes the earlier copies. The labels on all six copies say active, with valid to and superseded by blank.](/images/second-brain-contradiction-card.png)
+*Diagram: the summary said replaced; the search returned all six as current.*
+
+I had put those history fields into the design on 2 June. On 8 October the vault gained a way to retire one fact at a time, but it still could not retire a whole note. The writer accepted draft, active or disputed states rather than a retired state. The old search ignored status altogether.
+
+On 25 October the job tried to tidy the index with the only tool it had. It retired one heading on the 18 October copy, leaving about 424 other entries and the note itself active. The call succeeded, while four more active copies accumulated in the following weeks.
+
+![The 18 October index with about 425 entries. One heading is marked retired. The other entries and the note itself still say active.](/images/second-brain-one-heading-retired.png)
+*Diagram: on 25 October, one line out of about 425 was retired.*
+
+A field that nothing writes or reads is decoration. The note was telling a human it had been replaced, but the search still presented it as live information.
+
+## What I changed
+
+Tidying the old copies by hand would have hidden the problem until the next recurring job. I put the changes into the replacement vault server, because I needed both the write and search rules to work together.
+
+First, the vault needed to retire a whole note in place without deleting its file. Links to it still work. A retired note records when it stopped being current, what replaced it and why. The server checks that a note cannot replace itself or create a circular replacement chain.
+
+Second, ordinary search had to use those labels. Superseded and out-of-date copies should not be returned as current results. Older notes remain readable as history.
+
+Third, recurring jobs needed a note they could update instead of creating a new copy each time. A standing note has a fixed identity. Each update names the version it is changing, so the server can reject an update based on an older version rather than accept a silent overwrite.
+
+On 28 November Mira converted the 22 November index into a standing note and retired the five older copies in place. On 29 November the weekly job updated that note instead of creating a seventh copy, leaving 517 entries. On 6 December it updated the same note again, leaving 502.
+
+![Before: six dated copies of the weekly index, all marked active. After: one standing note, updated in place, with the five older copies retired but still readable.](/images/second-brain-before-after.png)
+*Historical diagram: the 29 November state, with 517 entries in the standing note.*
+
+## Checking it again in December
+
+I stopped the Sunday routine on 23 December. On 29 December Velora checked the standing index. It was still active, last updated on 20 December, with 514 entries. The history recorded updates on 13 and 20 December as well as the earlier checks. This is evidence of those updates, not a claim that a schedule still runs.
+
+An ordinary search for the title returned the standing note first, with no other copy of that index among the first 20 results. All five old copies were still readable when opened directly, marked superseded and pointing to the standing note. They were last updated on 28 November, when they were retired.
+
+The limits matter. I did not recapture a true before search after the fix; the six-row table is from my 28 November check. A history-inclusive search on 7 December found the retired copies, but on 29 December they were not among the first 30 results. Opening them directly confirmed they still exist.
+
+## What I would build first
+
+1. Give every note a lifecycle state and a supported way to mark it superseded, not just empty history fields.
+2. Make the writer maintain those fields and make ordinary search respect them.
+3. Update recurring records in place. Require the writer to name the version it is changing.
+4. Check real search results and the ability to read older records. A green job log cannot tell you whether search still returns stale copies as current.
+
+I have no newer comparable count for the whole vault than the 3,241 active notes out of 3,247 from 28 November.
+
+See also [Agent Core](/projects/agent-core) for the separate work on how my assistants operate.
