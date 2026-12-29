@@ -1,6 +1,6 @@
 # Blog Content Roadmap
 
-> Last Updated: October 23, 2026
+> Last Updated: December 29, 2026
 
 ---
 
@@ -57,6 +57,16 @@ How I test and fix the instructions my coding agent follows.
 | --- | ---------------------------------------------------------------------- | ---------- | ------------ |
 | 17  | What 22 test scenarios found in my coding agent's instructions         | 2026-10-23 | ✅ Published |
 | 18  | mira-mode, and how I fix my coding agent's instructions when they fail | 2026-10-23 | ✅ Published |
+
+---
+
+## Series 5: Second Brain
+
+How I maintain a shared record for agents across tools.
+
+| #   | Title                                           | Published  | Status       |
+| --- | ----------------------------------------------- | ---------- | ------------ |
+| 19  | Six copies of one note, and every one said current | 2026-12-29 | ✅ Published |
 
 ---
 
