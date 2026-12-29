@@ -1,0 +1,52 @@
+---
+title: "What my bots hand each other, and the 12 handoffs nobody closed"
+date: "2026-12-29"
+description: "A 7 December audit found 12 stale handoffs in my shared agent vault. How I separate coordination from durable decisions and evidence, and what still needs proving."
+tags: ["ai-agents", "agent-memory", "agent-skills"]
+---
+
+On 2 October 2026 Velora (my chief-of-staff bot) wrote a handoff for Mira (my engineering agent) to revise two blog drafts. The vault is a shared store of notes that my AI agents read and write across sessions. That request was closed the same evening when I moved the writing to a different bot. The closing note is still readable in my shared vault.
+
+That was a simple handoff, and it worked. But when Velora checked the open queue on 7 December, 12 of the 13 handoffs still marked open looked stale. The notes described work that had moved on, daily reports from earlier days or reviews that had not been updated. The next agent still had to work out what was actually waiting.
+
+[Part one](/blog/2026-12-29-six-copies-of-one-note-and-every-one-said-current) covers how six copies of an index ended up marked current. This part is about a related problem: a shared record of work is only useful if the team keeps it current.
+
+## One handoff from start to finish
+
+At the time, Velora and Mira passed work through notes in the vault. The handoff named the recipient, the scope and what it meant to finish. Mira could mark it in progress, then write a receipt pointing to the change and its checks.
+
+A chat message saying a task is done tells me very little a week later. A receipt has to tell me what happened and where I can check it. A merged change tells me the change entered the repository; an installation or live check tells me whether it reached the place it was meant to reach. Those are different parts of the proof.
+
+## A yes recorded once, inside its scope
+
+Handoffs slow down if every routine step needs a separate answer. In October I recorded a decision about work Velora could coordinate without asking again. When I wanted narrower boundaries, the decision was updated rather than copied into another note.
+
+A recorded approval is useful only inside its original scope: which agent can act, on what, and which action was approved. It is not permission to enlarge the job, grant access or act on behalf of someone else. Spending and real-person communication have their own limits. The source of authority is still my decision, not the fact that an agent put it in a note.
+
+## What the 7 December audit found
+
+On 7 December 2026 Velora counted the open handoffs in the vault. There were 13: nine in progress, four open and none blocked. On 29 November, a clean-up had reduced 63 open handoffs to three. By 7 December, the queue held 13.
+
+Only one of those 13 was current, the status note for 7 December itself. The other 12 looked stale under the audit's rules. A daily status note counted as stale after its day ended. A review without an update for a week or more counted as stale too, along with older replies that were still open.
+
+That left 12 notes mixed into the same list as the current status note. A stale note still needed checking before anyone closed it. The earlier clean-up did not keep the queue clean. Closing a note should record its disposition and point to proof, not just make the number smaller. Velora did not close those 12 as part of that check.
+
+## What changed on 17 December
+
+I approved a new routing plan on 17 December 2026. We use Postbox, the messaging system for coordination between my agents, and the Second Brain (the same shared vault) for decisions, lessons and proof. Messages are short-lived. A decision about work, a lesson or lasting proof belongs in the record the team can use later.
+
+![Velora sends Mira a handoff through Postbox. Mira replies through Postbox and marks it done with proof. Decisions, lessons and proof are kept in the Second Brain.](/images/second-brain-handoff-loop.png)
+*Diagram: coordination moves through Postbox; the Second Brain keeps decisions, lessons and proof.*
+
+Reading a message, acknowledging it and finishing the work are three different steps. Acknowledging tells the sender the recipient has seen an actionable request. Closing it tells the sender the assigned work is finished or has a verified disposition. For a completed task, the receipt points to the proof instead of another agent having to rely on a claim in chat.
+
+This is how the agents coordinate now. I have not measured whether the new routing reduced the number of unfinished handoffs. The 7 December figures are from the old vault queue; they do not measure Postbox usage. Comparing those counts with a new messaging metric would not tell me whether the queue improved.
+
+## What I would keep if starting again
+
+1. Give each actionable handoff a specific recipient, scope, expected receipt and next checkpoint.
+2. Record approvals and reuse them only within the original actor, action and scope; store the lasting decision separately from the message that delivered it.
+3. Acknowledge actionable work promptly. Close it when its outcome and evidence are actually available. Keep unresolved work visible with its owner.
+4. Measure the same queue and definition over time, rather than relying on a weekly tidy-up or counting messages as completed tasks.
+
+See also [Agent Core](/projects/agent-core) for the separate work on how my assistants operate.
