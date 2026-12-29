@@ -1,32 +1,40 @@
 // Lay a run's captures out as readable sheets, light beside dark, so all of them can be inspected.
-import { mkdirSync, readdirSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { mkdirSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
+import { basename, dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 const [captures, output] = process.argv.slice(2);
 if (!captures?.startsWith('/') || !output?.startsWith('/') || process.argv.length !== 4)
   throw new Error('Usage: contact-sheets.mjs /absolute/captures /absolute/new-sheets-dir');
+const root = realpathSync(fileURLToPath(new URL('../../../../', import.meta.url)));
+if (`${resolve(realpathSync(dirname(output)), basename(output))}/`.startsWith(`${root}/`))
+  throw new Error('Sheets must be outside the checkout');
 
 const HEIGHT = 1568;
 const GAP = 8;
 // Desktop pages shrink to fit side by side. Phone pages stay full size and wrap once per theme.
 const layouts = { 1440: { scale: 0.544, columns: 1 }, 390: { scale: 1, columns: 2 } };
 
+// The run record says which captures belong here, so a partial folder cannot pass as a whole one.
+const run = JSON.parse(readFileSync(resolve(captures, 'run.json'), 'utf8'));
+if (run.contract !== 'portfolio-ui-smoke/v1' || !run.states.length || run.gaps.length)
+  throw new Error(`This run is not complete: ${run.gaps.join(', ') || 'no captures recorded'}`);
 const files = readdirSync(captures).filter(file => file.endsWith('.png'));
+const recorded = new Set(run.states.map(state => state.screenshot));
+const odd = [...new Set([...files, ...recorded])].filter(
+  file => !files.includes(file) || !recorded.has(file)
+);
+if (odd.length) throw new Error(`Captures and run.json disagree: ${odd.join(', ')}`);
+
 const views = new Map();
-for (const file of files) {
-  const match = /^(1440|390)-(light|dark)-(.+)\.png$/.exec(file);
-  if (!match) throw new Error(`Unexpected capture name: ${file}`);
-  const [, width, theme, name] = match;
-  const view = views.get(`${width}-${name}`) ?? { width, name };
-  view[theme] = file;
-  views.set(`${width}-${name}`, view);
+for (const { name, viewport, contextTheme, screenshot } of run.states) {
+  const key = `${viewport.width}-${name}`;
+  views.set(key, { ...views.get(key), width: viewport.width, [contextTheme]: screenshot });
 }
 const unpaired = [...views].filter(([, view]) => !view.light || !view.dark).map(([key]) => key);
-if (!views.size || unpaired.length)
-  throw new Error(
-    `Every view needs a light and a dark capture: ${unpaired.join(', ') || 'none found'}`
-  );
+if (unpaired.length || views.size * 2 !== files.length)
+  throw new Error(`Every view needs one light and one dark capture: ${unpaired.join(', ')}`);
 mkdirSync(output); // Refuse to mix sheets from two runs.
 
 async function load(file, scale) {
@@ -40,7 +48,8 @@ async function load(file, scale) {
 }
 
 let sheets = 0;
-for (const { width, name, light, dark } of views.values()) {
+for (const { width, light, dark } of views.values()) {
+  const name = light.replace('-light', '').replace('.png', '');
   const { scale, columns } = layouts[width];
   const pages = await Promise.all([light, dark].map(file => load(file, scale)));
   const step = HEIGHT * columns;
@@ -64,7 +73,7 @@ for (const { width, name, light, dark } of views.values()) {
     await sharp({ create: { width: left - GAP, height: HEIGHT, channels: 3, background: '#f0f' } })
       .composite(pieces)
       .png()
-      .toFile(resolve(output, `${width}-${name}-${sheet + 1}of${count}.png`));
+      .toFile(resolve(output, `${name}-${sheet + 1}of${count}.png`));
     sheets++;
   }
 }
