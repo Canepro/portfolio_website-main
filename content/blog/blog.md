@@ -67,6 +67,7 @@ How I maintain a shared record for agents across tools.
 | #   | Title                                           | Published  | Status       |
 | --- | ----------------------------------------------- | ---------- | ------------ |
 | 19  | Six copies of one note, and every one said current | 2026-12-29 | ✅ Published |
+| 20  | What my bots hand each other, and the 12 handoffs nobody closed | 2026-12-29 | ✅ Published |
 
 ---
 
