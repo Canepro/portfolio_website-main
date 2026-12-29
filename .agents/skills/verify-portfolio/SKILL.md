@@ -57,10 +57,13 @@ the first one. Run this on the deploy preview, then on the live site after deplo
 node .agents/skills/verify-portfolio/scripts/case-study.mjs https://portfolio.canepro.me labrig /absolute/new-run expect.json
 ```
 
-It opens the page from its card on Work at both widths and in both themes. The
-optional `expect.json` holds `present` and `absent` text lists and a `links` map of
-label to address. Run it on the unchanged live site first. It must fail there,
-or the list does not test the change. Inspect the screenshots it saves.
+It opens the page from its card on Work at both widths and in both themes. In
+`expect.json`, `present` lists text the page must show, `absent` lists text that
+must be gone from both the page and Work, and `links` maps a visible label to its
+address. Only `present` is required. Besides the live site it accepts this site's
+deploy previews (`https://deploy-preview-N--quirky-bell-385b8d.netlify.app`) and
+`http://127.0.0.1:PORT`. Run it on the unchanged live site first. It must fail
+there, or the list does not test the change. Inspect the screenshots it saves.
 
 The wrapper runs `verify:portfolio` and the browser driver, requiring exactly
 40 unique mapped name/theme/width/height tuples, zero candidates and zero gaps.
