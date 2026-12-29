@@ -179,7 +179,7 @@ editorial sections use a rule and spacing rather than elevation.
 
 Keep both themes readable, preserve underlines, respect reduced motion, and use
 semantic tokens for new states. Inspect the real page after token changes.
-Keep analytics and contact behavior intact. Leave blog drafts #99 and #100 alone.
+Keep analytics and contact behavior intact.
 
 Do not introduce a preset, add neon or
 purple/cyan haze, add decorative glass chrome, or turn every entry into a card.
