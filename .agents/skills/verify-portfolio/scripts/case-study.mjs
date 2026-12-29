@@ -60,7 +60,8 @@ const visit = async (width, theme) => {
     if (!page) return route.continue();
     try {
       const response = await route.fetch({ maxRedirects: 0 });
-      if (response.status() < 300 || response.status() > 399) return route.fulfill({ response });
+      if (response.status() < 300 || response.status() > 399)
+        return await route.fulfill({ response });
       failures.push(`${new URL(request.url()).pathname} redirects`);
     } catch (error) {
       failures.push(`page request failed: ${String(error.message).split('\n')[0]}`);
