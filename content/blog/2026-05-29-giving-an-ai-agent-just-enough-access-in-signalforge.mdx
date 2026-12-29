@@ -11,6 +11,8 @@ It can read the cluster, run commands, open a shell, apply changes. That demos w
 
 I wanted SignalForge to let an agent genuinely help: trigger a diagnosis, read the findings, even propose a fix, all without ever holding production credentials. This post is about how that access model works, and why the boundaries sit where they do.
 
+This describes the May 2026 design. The hosted demo has since been retired; the [case study](/projects/signalforge) preserves the source and recorded interface.
+
 It builds on the [earlier SignalForge design post](/blog/2026-04-12-designing-signalforge-as-an-evidence-first-diagnostics-control-plane). That one covered structured analysis before AI. This one covers external agent access.
 
 ## The Problem
@@ -19,7 +21,7 @@ An agent is good at some parts of operations and risky at others.
 
 It reads evidence well, spots a pattern, and writes a clear recommendation. It gets dangerous the moment it can execute. An LLM that can run `kubectl apply` with a manifest it wrote itself is one hallucination away from breaking the workload it was asked to fix.
 
-The two obvious answers are both weak. Give the agent broad access and hope the prompt holds. Or give it nothing and lose the value. I wanted a third option: real capability, scoped tightly enough that a wrong decision cannot turn into a destructive action.
+The two obvious answers are both weak. Give the agent broad access and hope the prompt holds. Or give it nothing and lose the value. I wanted a third option: real capability with explicit limits on what an agent can request or change.
 
 ## The Context
 
@@ -29,15 +31,15 @@ That spine made access control easier to reason about. The real question was nar
 
 ## The Change: three actors, three trust levels
 
-SignalForge has three actors, and they never share a credential.
+The SignalForge design separates three actors and their credentials.
 
 - The **operator** creates Sources and issues tokens. Highest trust, human-driven.
 - The **execution agent** (`signalforge-agent`) runs next to the target. It heartbeats, claims jobs, runs collectors, and uploads artifacts. It holds local access to the host or cluster, and it lives entirely outside SignalForge.
 - The **automation agent** is the external AI agent. It asks SignalForge to collect diagnostics for one bound Source and reads the findings back. It talks only to SignalForge, over HTTP. It never touches the collector or the target.
 
-The automation agent's token is the part I spent the most time on. It is source-bound: the token decides which Source it can act on and which artifact family gets collected. The caller cannot override `source_id`, `artifact_type`, or `collection_scope`. So even a fully compromised automation agent can only request the diagnostics it was already authorized for, on the one target it was bound to. It cannot pivot to another Source.
+The automation agent's token is the part I spent the most time on. It is source-bound: the token decides which Source it can act on and which artifact family gets collected. In that design, the server derives the Source and collection scope from the token rather than trusting caller-supplied scope. This limits the diagnostics the automation agent can request through that interface; it is not a guarantee against every possible compromise.
 
-Two routes are the entire surface it gets:
+The advisory diagnostic path exposes two routes:
 
 ```text
 POST /api/automation-agent/diagnostic-requests        # queue a request
@@ -54,18 +56,18 @@ The line I kept returning to: **SignalForge diagnoses, the agent recommends, nei
 
 ## The Hard Parts: letting an agent fix something, safely
 
-Recommendation-only is easy to keep safe. The hard question is the next one. Can an agent ever trigger a real fix without crossing the line?
+The default path is recommendation-only. The hard question is the next one. Can an agent ever request a real fix without crossing the line?
 
-For one narrow, opt-in case, yes. That design is the part I am most happy with, and it works by never letting the agent author the change.
+For one narrow, separate, opt-in case, yes. The agent can request a fixed policy action, but cannot author or apply the change.
 
 - The automation agent cannot patch anything. After a fresh diagnostic run, it can only *ask* SignalForge to create a fix action for a specific finding.
 - SignalForge, not the agent, builds the exact `action_payload`: the policy id, the target workload and namespace, the server-side apply manifest, and the precise fields that change. That payload comes from a deterministic allowlist, not from a model.
 - The execution agent, the one that actually has cluster access, claims the action, runs a dry-run, applies it, and uploads the evidence back through SignalForge.
 - SignalForge marks the action `verified` only after a post-fix diagnostic no longer contains the finding that triggered it.
 
-The first allowlisted policy is deliberately boring: disable automatic service-account token mounting on a workload that does not need it (`kubernetes.disable-service-account-token-automount.v1`). One finding maps to one known-safe patch template. There is no free-form command and no LLM-authored YAML anywhere on that path.
+At the time of this write-up the first allowlisted policy was deliberately boring: disable automatic service-account token mounting on a workload that does not need it (`kubernetes.disable-service-account-token-automount.v1`). One finding maps to one fixed, policy-allowlisted patch template. There is no free-form command and no LLM-authored YAML anywhere on that path.
 
-So the agent's "fix" power is really just this: trigger a pre-approved, deterministic change, then watch SignalForge confirm it worked. The model never holds the manifest, the credentials, or the apply step.
+So the agent's "fix" power is really just this: trigger a pre-approved, deterministic change, then watch whether a fresh diagnostic no longer contains the finding. That check is about the original finding, not proof of all workload health. The model never holds the manifest, the credentials, or the apply step.
 
 ## What I Would Keep
 
@@ -77,6 +79,6 @@ The agent flags a finding. A fixed policy defines the patch. A cluster-local age
 
 Widen the allowlist carefully, and make the audit trail more visible.
 
-Today there is one safe-fix policy. Each new policy needs a fixed mapping from finding to reversible change, plus dry-run and verify steps before it ships.
+At the time of this write-up, one fixed policy was implemented. Each new policy needs a fixed mapping from finding to reversible change, plus dry-run and verify steps before it ships.
 
 Surface action history per Source: what was requested, what was applied, and whether the follow-up diagnostic confirmed it.

@@ -5,15 +5,15 @@ description: "Real CI failure walkthrough: webhook gating, pattern diagnosis, fi
 tags: ["hackathon", "ai-agents", "ci-cd", "github-actions", "azure", "devops", "observability"]
 ---
 
-I triggered a dependency failure in the demo repo at 10:42 PM on a Saturday night. Eleven minutes later, a fix PR was open, a tracking issue was filed, and a separate AI workflow had published its own diagnosis. The dashboard showed the full story in one place.
+In February I triggered dependency failures in the demo repo to exercise PipelineHealer. For one documented run, a fix PR and tracking issue appeared alongside a separate AI diagnosis. The artifacts showed a proposed change, not a fix that had been merged. My integration testing also exposed something the primary pipeline could not control: external diagnostics do not arrive on your schedule.
 
 That sounds clean. Getting there was not.
 
 ![PipelineHealer dashboard showing 81 processed activities, safety gating ratios, and explainability snapshot](/images/Pipelinehealer-dashboard.png)
 
-This post traces the actual execution path of that run, every step from webhook to merged output, and covers an entire subsystem I had to build because external diagnostics do not arrive on your schedule.
+This post traces the webhook-to-proposed-PR path and the backfill subsystem I built to reconcile external diagnostics.
 
-Current project baseline is `v0.3.0`, which adds Activity Detail `Copy Context` and a visible `Assign to Agent` (`Coming Soon`) handoff affordance. This write-up focuses on the webhook-to-remediation reliability path that underpins those UX layers.
+The baseline for this write-up was `v0.3.0`, which adds Activity Detail `Copy Context` and a visible `Assign to Agent` (`Coming Soon`) handoff affordance. This write-up focuses on the webhook-to-remediation reliability path that underpins those UX layers.
 
 For system context, see the [PipelineHealer architecture diagram](https://github.com/Canepro/pipelinehealer#architecture) and the [PipelineHealer repository](https://github.com/Canepro/pipelinehealer).
 
@@ -25,7 +25,7 @@ I ran this from my terminal:
 gh workflow run CI --repo Canepro/pipelinehealer-demo --field failure_type=dependency
 ```
 
-The demo repo's CI workflow has a dispatch input that injects a specific failure. For `dependency`, it adds `left-pad@999.0.0` to `package.json`, a version that does not exist. The workflow fails at `npm install`.
+The demo repo's CI workflow has a dispatch input for simulated failures. One dependency-failure example is a registry 404 for a nonexistent package. The public investigation of [run 22045680912](https://github.com/Canepro/pipelinehealer-demo/actions/runs/22045680912), however, records a different dependency failure: `left-pad` was required but not declared. The public artifacts do not establish that the registry-404 example was the error for this run.
 
 GitHub fires a `workflow_run.completed` webhook to PipelineHealer's backend on Azure Container Apps.
 
@@ -46,25 +46,18 @@ The orchestrator's first step is fetching the failure data.
 
 PipelineHealer calls the GitHub API to get the workflow run's jobs, then fetches logs for each failed job. The raw log output is structured into error lines, warning lines, key events, and a compact summary. This is the Log Analyzer agent's only job, extraction, not diagnosis.
 
-For this run, the extracted signal was clear:
-
-- error line: `npm ERR! 404 Not Found - GET https://registry.npmjs.org/left-pad/999.0.0`
-- key event: `Process completed with exit code 1`
-
-That is a tight signal. No ambiguity about what broke.
+For the documented run, the [external investigation](https://github.com/Canepro/pipelinehealer-demo/issues/89) identifies `MODULE_NOT_FOUND` at the dependency check. The public artifacts do not establish the exact original extracted payload for this run. A missing module and a registry lookup failure are distinct cases, even though both fall into the dependency category.
 
 ## Diagnosis: Pattern Match, Not Model Call
 
-The diagnosis step ran the extracted summary through deterministic pattern checks first.
-
-Result:
+The documented design runs deterministic pattern checks first. The reported diagnosis was:
 
 - **Pattern**: `dependency` (missing or unresolvable npm package)
 - **Confidence**: high
 - **Failure type**: `dependency`
 - **Auto-fixable**: yes
 
-No LLM call was needed. The model fallback covers ambiguous cases: unclear test assertions, unfamiliar build tools, odd config errors.
+A deterministic case can be diagnosed without an LLM call; the public artifacts do not by themselves establish whether a model was called on that run. The model fallback covers ambiguous cases: unclear test assertions, unfamiliar build tools, odd config errors.
 
 Pattern matching first. Model second. Every failure type that resolves with string matching should.
 
@@ -73,15 +66,15 @@ Pattern matching first. Model second. Every failure type that resolves with stri
 With a high-confidence dependency diagnosis, the remediation agent built a fix:
 
 1. Created a branch (`fix/update-left-pad`) from the failing commit's base
-2. Generated a corrected `package.json` that removes the bad dependency entry
+2. Proposed adding the missing `left-pad` dependency at `latest` to `package.json`
 3. Committed the change
 4. Opened [PR #91](https://github.com/Canepro/pipelinehealer-demo/pull/91) against `main`
 
 For this run configuration (`AUTO_CREATE_TRACKING_ISSUE_FOR_PRS=true`), it also filed [Issue #90](https://github.com/Canepro/pipelinehealer-demo/issues/90) as a tracking artifact with the full diagnosis context: failure type, confidence, evidence lines, and the remediation action taken.
 
-The PR body includes the root cause, the specific change, and a link back to the failing workflow run. A reviewer can verify the fix without re-reading logs.
+The PR body describes the missing module, and its [one-file diff](https://github.com/Canepro/pipelinehealer-demo/pull/91/files) adds the dependency. The tracking issue links the failing run. PR #91 closed without merging. These artifacts let a reviewer inspect the proposed fix; they are not proof of a repaired workflow.
 
-At this point, PipelineHealer's own work is done. The activity record is updated to `completed`, remediation outputs are stored, and the dashboard reflects the full chain.
+The activity being marked `completed` describes the end of PipelineHealer's proposal path. It does not mean the PR merged, the change deployed or CI recovered. The remediation outputs and dashboard record explain the proposal.
 
 ![Activities list showing completed runs with Doctor Signal badges and Findings links](/images/Pipelinehealer-activities.png)
 
@@ -91,24 +84,22 @@ But there is another actor in the system.
 
 When GitHub Agentic Workflows are installed on a repository, `ci-doctor` fires automatically on `workflow_run` failures. It is an independent AI analysis workflow maintained by GitHub, separate from PipelineHealer.
 
-PipelineHealer treats `ci-doctor` as an optional, additive signal. In this run, integration mode was passive: PipelineHealer never dispatched `ci-doctor`; it only checked whether findings existed after the fact.
+PipelineHealer treats `ci-doctor` as an optional, additive signal. In the integration test described here, the mode was passive: PipelineHealer never dispatched `ci-doctor`; it only checked whether findings existed after the fact.
 
-During this run, the orchestrator polled for `ci-doctor` issues that correlated with the activity (`run_id`, `head_sha`, bounded time window) using the then-current ~8 minute window and backoff.
+The integration-test notes describe the orchestrator polling for `ci-doctor` issues that correlated with the activity (`run_id`, `head_sha`, bounded time window) using the then-current ~8 minute window and backoff.
 
-Current behavior supports `GH_AW_INGESTION_MODE=hybrid`, where passive `ci-doctor` findings and direct GitHub MCP context can coexist in one activity.
+At the time of this write-up, the hybrid path (`GH_AW_INGESTION_MODE=hybrid`) let passive `ci-doctor` findings and direct GitHub MCP context coexist in one activity.
 
-- Default wait budget is 60 seconds with async backfill.
-- Passive matching is hardened for label-drift cases.
+- The default wait budget was 60 seconds with async backfill.
+- Passive matching had been hardened for label-drift cases.
 
 Here is where I hit a real problem.
 
 ## The Timing Gap I Did Not Anticipate
 
-`ci-doctor` takes time. It fetches logs, runs its own AI analysis, and publishes an issue. For my test run, PipelineHealer's diagnosis completed in under 2 minutes. `ci-doctor` was still running 11 minutes later.
+`ci-doctor` takes time. It fetches logs, runs its own AI analysis, and publishes an issue. My integration-test notes describe the activity's bounded polling window expiring before external findings were reflected in its record. PipelineHealer stored `poll_window_exhausted` and continued with its native diagnosis.
 
-PipelineHealer's bounded polling window expired. It stored a `poll_window_exhausted` status for external diagnostics and continued with its own native diagnosis, which was already sufficient.
-
-But that meant the dashboard showed "External diagnostics: poll window exhausted" even after `ci-doctor` eventually published [Issue #89](https://github.com/Canepro/pipelinehealer-demo/issues/89) with a thorough analysis.
+The public GitHub chronology is a separate piece of evidence. On 16 February 2026, [Doctor issue #89](https://github.com/Canepro/pipelinehealer-demo/issues/89) opened at 00:14:03 UTC; tracking issue #90 and PR #91 opened 16 seconds later. Both issues refer to the same workflow run. These timestamps tell me when GitHub published the artifacts, not when PipelineHealer polled, ingested or displayed them. A polling timeout does not mean an external diagnosis did not exist.
 
 This was not a bug. The system correctly prioritized its own diagnosis and did not block on an external tool. But the result was incomplete information in the activity record. A user looking at the dashboard later would not see `ci-doctor`'s findings.
 
@@ -159,7 +150,7 @@ One detail that mattered: the panel had to handle missing sections gracefully. N
 
 ## The Full Picture
 
-For the E2E run that validated all of this, the activity detail page showed:
+My E2E notes and recorded activity detail show:
 
 - **Status**: completed
 - **Failure type**: dependency (confidence: high)
@@ -171,7 +162,7 @@ For the E2E run that validated all of this, the activity detail page showed:
 
 ![External Findings Details panel showing ci-doctor's structured analysis, summary, root cause, recommended actions, historical context, and AI metadata badges](/images/external-diagnostics.png)
 
-That is the full loop. Webhook to PR, with an independent AI second opinion enriching the record after the fact.
+That is the proposal and evidence-enrichment loop: webhook to proposed PR, with an independent AI second opinion reflected in the activity record. It is not evidence that PR #91 merged or that the failed CI run recovered.
 
 ## What I Would Not Have Built Without E2E Testing
 
@@ -179,12 +170,12 @@ The backfill sweep, the deep enrichment parser, and the sanitizer all came out o
 
 If I had only tested components in isolation, the shipped system would have:
 
-- diagnosed and fixed failures correctly
+- diagnosed failures and proposed fixes
 - shown `poll_window exhausted` for external diagnostics permanently
 - stored raw `ci-doctor` boilerplate
 - rendered HTML comments in the UI
 
-Each gap showed up on a deployed run, not in unit tests.
+Each gap showed up while testing the deployed system, not in unit tests.
 
 ## Reusable Takeaway Checklist
 
