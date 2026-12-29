@@ -16,4 +16,6 @@ Index and case-study screenshots render without overflow or broken visible image
 
 ## Prerequisites and limits
 
-Only the first project is clicked in the browser. External demos, media playback, and repository destinations are not opened.
+The sweep clicks only the first project. Use `scripts/case-study.mjs` for any other
+case study a change touches. Where `projectDetails.ts` has an entry, its `longDescription`
+replaces the one in `constants.ts`, which then appears nowhere on the site. External demos, media playback, and repository destinations are not opened.
