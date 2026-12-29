@@ -134,7 +134,7 @@ Keep the article reading width in PageShell. The work and writing indexes
 share the home page gutters.
 
 The PipelineHealer walkthrough opens on the failure. Play advances to the
-rule match and then stops at review. Selecting any step pauses the run.
+diagnosis and then stops at review. Selecting any step pauses the run.
 The connector illustrates the sequence. Only the dashboard view shows the
 30-day capture. The two OKE views crop the recorded consoles around the
 network trace and the observability application. Keep the full images linked.
