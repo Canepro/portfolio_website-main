@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Open one case study from its card on the Work page and check its copy.
 import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
-import { dirname, isAbsolute, relative, resolve } from 'node:path';
+import { dirname, isAbsolute, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
@@ -19,7 +19,7 @@ if (
   stop('Use the live site, one of its deploy previews or literal HTTP loopback, with no path');
 if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) stop('The slug is not valid');
 const root = await realpath(fileURLToPath(new URL('../../../../', import.meta.url)));
-if (!isAbsolute(out) || !relative(root, await realpath(dirname(out))).startsWith('..'))
+if (!isAbsolute(out) || `${await realpath(dirname(out))}${sep}`.startsWith(`${root}${sep}`))
   stop('Save the proof in a new absolute folder outside the checkout');
 
 // EXPECT.json: { "present": [text], "absent": [text], "links": { "label": "https://..." } }
@@ -33,7 +33,10 @@ if (
   !links ||
   typeof links !== 'object' ||
   Array.isArray(links) ||
-  !Object.entries(links).every(([label, href]) => label.trim() && /^https?:\/\/\S+$/.test(href))
+  !Object.entries(links).every(
+    ([label, href]) =>
+      label.trim() && typeof href === 'string' && /^https?:/.test(href) && URL.canParse(href)
+  )
 )
   stop('"links" must map each label to a full address');
 const plain = text => text.replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ');
@@ -47,14 +50,22 @@ const visit = async (width, theme) => {
     colorScheme: theme,
     reducedMotion: 'reduce',
   });
-  // Read only: no contact messages and no page outside this site.
-  await context.route('**/*', route => {
+  // Read only: no contact messages, no page outside this site and no redirected page.
+  await context.route('**/*', async route => {
     const request = route.request();
     const sameSite = new URL(request.url()).origin === origin;
     const page = request.isNavigationRequest() && !request.frame().parentFrame();
-    return (sameSite && !['GET', 'HEAD'].includes(request.method())) || (page && !sameSite)
-      ? route.abort()
-      : route.continue();
+    if ((sameSite && !['GET', 'HEAD'].includes(request.method())) || (page && !sameSite))
+      return route.abort();
+    if (!page) return route.continue();
+    try {
+      const response = await route.fetch({ maxRedirects: 0 });
+      if (response.status() < 300 || response.status() > 399) return route.fulfill({ response });
+      failures.push(`${new URL(request.url()).pathname} redirects`);
+    } catch (error) {
+      failures.push(`page request failed: ${String(error.message).split('\n')[0]}`);
+    }
+    return route.abort();
   });
   await context.addInitScript(
     ([site, value]) => {
@@ -114,7 +125,9 @@ const visit = async (width, theme) => {
     }
     for (const [label, href] of Object.entries(links))
       if (
-        !seen.links.some(link => plain(link[0]).trim() === plain(label).trim() && link[1] === href)
+        !seen.links.some(
+          link => plain(link[0]).trim() === plain(label).trim() && link[1] === new URL(href).href
+        )
       )
         failures.push(`missing link: ${label} to ${href}`);
     if (seen.dark !== (theme === 'dark')) failures.push(`the ${theme} theme did not apply`);
