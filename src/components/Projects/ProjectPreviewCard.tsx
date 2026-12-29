@@ -82,7 +82,7 @@ function workflowStudy(slug?: string) {
         label: 'labrig / single-binary Go CLI',
         art: <LabStudy illustrationOnly />,
         caption: <code>labrig up k3s --with iac</code>,
-        steps: ['Launch lab VM', 'Auto-equip via mise', 'Enforce slot guardrails'],
+        steps: ['Launch lab VM', 'Auto-equip via mise', 'Optional slot limits'],
       };
     case 'pipelinehealer':
       return {

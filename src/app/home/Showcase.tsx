@@ -38,22 +38,21 @@ const steps = [
     label: 'Failure',
     title: 'Build failed',
     detail:
-      'I asked npm to install a version of left-pad that doesn’t exist. The registry returned a 404.',
-    evidence: 'left-pad@999.0.0',
+      'In February 2026, a demo build ran code that required left-pad, which was missing from package.json.',
+    evidence: 'left-pad',
   },
   {
     label: 'Diagnosis',
-    title: 'Rule matched',
-    detail:
-      'PipelineHealer recognised the missing dependency in the log. A rule matched, so it skipped the AI call.',
-    evidence: 'npm ERR! 404 Not Found',
+    title: 'Missing module',
+    detail: 'PR #91 recorded the root cause as a missing Node.js module.',
+    evidence: 'MODULE_NOT_FOUND',
   },
   {
     label: 'Review',
     title: 'Fix proposed',
     detail:
-      'PipelineHealer removed the bad entry on a branch and opened pull request #91 for review.',
-    evidence: 'fix/update-left-pad',
+      'The proposed PR added the missing left-pad dependency to package.json. It closed without merging.',
+    evidence: 'PR #91',
   },
 ];
 
