@@ -65,12 +65,12 @@ Pattern matching first. Model second. Every failure type that resolves with stri
 
 With a high-confidence dependency diagnosis, the remediation agent built a fix:
 
-1. Created a branch (`fix/update-left-pad`) from the failing commit's base
+1. Created a branch (`fix/update-left-pad-run-22045680912`) from the failing commit's base
 2. Proposed adding the missing `left-pad` dependency at `latest` to `package.json`
 3. Committed the change
 4. Opened [PR #91](https://github.com/Canepro/pipelinehealer-demo/pull/91) against `main`
 
-For this run configuration (`AUTO_CREATE_TRACKING_ISSUE_FOR_PRS=true`), it also filed [Issue #90](https://github.com/Canepro/pipelinehealer-demo/issues/90) as a tracking artifact with the full diagnosis context: failure type, confidence, evidence lines, and the remediation action taken.
+For this run configuration (`AUTO_CREATE_TRACKING_ISSUE_FOR_PRS=true`), it also filed [Issue #90](https://github.com/Canepro/pipelinehealer-demo/issues/90) as a tracking artifact recording the workflow run link, the proposed change and the root cause (missing Node.js module).
 
 The PR body describes the missing module, and its [one-file diff](https://github.com/Canepro/pipelinehealer-demo/pull/91/files) adds the dependency. The tracking issue links the failing run. PR #91 closed without merging. These artifacts let a reviewer inspect the proposed fix; they are not proof of a repaired workflow.
 
