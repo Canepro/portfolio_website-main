@@ -17,12 +17,12 @@ The [main test run](https://github.com/Canepro/agent-core/actions/runs/496437929
   },
   labrig: {
     slug: 'labrig',
-    longDescription: `labrig is a single-binary Go CLI for launching and equipping iximiuz Labs playgrounds and non-admin development environments across Linux, macOS, and Windows.
+    longDescription: `labrig is a Go CLI for launching and equipping iximiuz Labs playgrounds and setting up developer tools without administrator access across Linux, macOS and Windows. Playground commands require a separately installed and authenticated labctl.
 
 1. Launch any iximiuz catalog playground (\`ubuntu\`, \`docker\`, \`podman\`, \`k3s\`, \`golang\`, \`nodejs\`, \`python\`, \`fedora\`) with \`labrig up <playground>\`.
 2. Auto-equip user-space CLI tool profiles over SSH through \`mise\` with no \`sudo\`, skipping tools already on \`PATH\`.
-3. Enforce slot and protected-prefix guardrails so interactive labs never crowd out or delete automated sessions.
-4. Equip stock browser VMs with an embedded one-line \`bootstrap.sh\`, or configure locked-down Windows setups with \`labrig setup --apply\` (User \`PATH\` only).
+3. Apply an optional launch cap and protect configured session-title prefixes from labrig up, equip and down.
+4. Equip a compatible browser VM with the bootstrap script, or preview local mise setup before applying it. On Windows, applying the plan updates User PATH only.
 
 ## Tool profiles
 
@@ -30,17 +30,19 @@ The [main test run](https://github.com/Canepro/agent-core/actions/runs/496437929
 - **\`k8s\`** (\`--with k8s\`, auto on \`k3s\`/\`k8s-*\`): \`kubectl\`, \`helm\`, \`k9s\`, \`stern\`
 - **\`dev\`** (\`--with dev\`): \`go\`, \`uv\`, \`node\` (LTS), \`pnpm\`, \`bun\`, \`shellcheck\`, \`delta\`
 - **\`iac\`** (\`--with iac\`): \`terraform\`, \`opentofu\`
+- **\`ops\`** (\`--with ops\`): \`tmux\`, \`lazydocker\`, \`lazygit\`, \`xh\`, \`dive\`, \`trivy\`
 - **\`full\`**: all profiles combined
 
 ## Guardrails and verification
 
-- \`LABRIG_MAX_SLOTS\` blocks new launches when active sessions hit the configured limit, serialized through a local lockfile.
-- \`LABRIG_PROTECTED_PREFIXES\` blocks tearing down protected or automated lab sessions.
-- Zero external Go dependencies; \`scripts/check-repo.sh\` runs \`gofmt\`, \`go vet\`, \`go test -race ./...\`, \`shellcheck\`, and cross-OS builds (\`linux\`, \`darwin\`, \`windows\`).
+- The slot cap is disabled by default. With a positive limit, labrig holds a local lock through the capacity check and launch. It coordinates invocations that share that lock; separate hosts rely on the service's account limits.
+- Configured protected prefixes make labrig refuse to equip or remove matching sessions, or launch a new session with a matching title. These checks are CLI controls, not account-wide access rules.
+- The [two-caller regression test](https://github.com/Canepro/labrig/blob/v0.1.0/internal/cli/app_test.go#L859-L891) uses a fake client, one shared lock and a one-slot cap to assert that only one start is issued. The repository also includes race-enabled tests, go vet, shellcheck and cross-OS builds.
 
 ## Source
 
-- **Repository:** https://github.com/Canepro/labrig`,
+- **Repository:** https://github.com/Canepro/labrig
+- **Release:** [v0.1.0 prebuilt binaries and checksums](https://github.com/Canepro/labrig/releases/tag/v0.1.0)`,
     challenges: [
       'Stock lab VMs and locked-down developer workstations lack everyday SRE and Kubernetes tools',
       'Hand-installing tools across disposable labs wastes time and drifts across operating systems',
@@ -48,15 +50,15 @@ The [main test run](https://github.com/Canepro/agent-core/actions/runs/496437929
       'Windows setups without administrator rights risk corrupting Machine PATH if scripted carelessly',
     ],
     solutions: [
-      'Single static Go binary with zero external dependencies and embedded bootstrap scripts and shell aliases',
-      'User-space mise profiles (core, k8s, dev, iac, full) that skip preinstalled binaries and require no sudo',
-      'Local lockfile slot enforcement (LABRIG_MAX_SLOTS) and LABRIG_PROTECTED_PREFIXES safety checks',
+      'Single static Go binary with no external Go package dependencies and embedded bootstrap scripts and shell aliases',
+      'User-space mise profiles (core, k8s, dev, iac, ops, full) that skip preinstalled binaries and require no sudo',
+      'Optional launch cap with local lock coordination, plus configured title-prefix checks',
       'Dry-run and apply Windows setup that writes mise config and updates User PATH only',
     ],
     impact:
-      'Repeatable, guarded lab and workstation bootstrap across Linux, macOS, and Windows from one zero-dependency Go binary.',
+      'Repeatable user-space setup from one labrig binary, with explicit, scoped controls for shared playgrounds.',
     technologies: {
-      Language: ['Go (zero external dependencies)', 'Bash', 'PowerShell'],
+      Language: ['Go (no external Go package dependencies)', 'Bash', 'PowerShell'],
       Tooling: ['mise', 'labctl', 'iximiuz Labs'],
       Profiles: ['kubectl', 'Helm', 'k9s', 'Terraform', 'OpenTofu', 'ripgrep', 'jq', 'yq'],
       Verification: ['go test -race', 'go vet', 'shellcheck', 'Cross-OS builds'],

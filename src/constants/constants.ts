@@ -78,23 +78,23 @@ The repository includes the procedures, installation scripts, and drift checks. 
     title: 'labrig',
     slug: 'labrig',
     description:
-      'Single-binary Go CLI for launching and equipping iximiuz Labs playgrounds and no-admin dev setups across Linux, macOS, and Windows.',
+      'Go CLI for launching and equipping iximiuz Labs playgrounds through labctl and setting up developer tools without admin access on Linux, macOS and Windows.',
     longDescription: `Fresh lab VMs and locked-down workstations rarely ship with the CLI stack you need for debugging, Kubernetes, or Terraform work. Re-installing tools by hand slows down every repro and risks colliding with automated lab sessions.
 
-I built labrig as a zero-dependency Go binary that wraps labctl, installs composable tool profiles in user space through mise, and enforces slot and protected-prefix guardrails.
+I built labrig as a Go binary with no external Go package dependencies. It wraps a separately installed and authenticated labctl for playground commands, uses mise to set up tools in user space, and adds configurable launch and session-title checks.
 
 ## Design decisions
 
 - Single static Go binary with zero external Go dependencies and embedded bootstrap scripts and shell aliases.
-- Composable user-space mise profiles (core, k8s, dev, iac, full) that skip binaries already on PATH and require no sudo.
-- Slot limits (LABRIG_MAX_SLOTS) and protected prefixes (LABRIG_PROTECTED_PREFIXES) so interactive playgrounds never crowd out or delete automated sessions.
+- Composable user-space mise profiles (core, k8s, dev, iac, ops, full) that skip binaries already on PATH and require no sudo.
+- An optional slot cap serializes capacity checks and launch calls for invocations sharing the same local lock. Configured prefixes protect matching session titles from labrig up, equip and down; separate hosts remain subject to the service's account limits.
 - Embedded one-line bootstrap.sh for stock browser VMs and a dry-run/apply Windows setup that updates User PATH only.
 
 ## Evidence and limits
 
 The public repository includes the Go CLI, embedded bootstrap script, cross-OS build checks (linux, darwin, windows), race-enabled unit tests, and shellcheck validation.
 
-[Read the source and installation instructions](https://github.com/Canepro/labrig).`,
+[Read the source and installation instructions](https://github.com/Canepro/labrig). See the [two-caller regression test](https://github.com/Canepro/labrig/blob/v0.1.0/internal/cli/app_test.go#L859-L891) and the [v0.1.0 prebuilt binaries and checksums](https://github.com/Canepro/labrig/releases/tag/v0.1.0).`,
     image: '',
     tags: ['Go', 'CLI', 'mise', 'Linux', 'Kubernetes', 'Terraform', 'Automation'],
     category: 'DevOps',
