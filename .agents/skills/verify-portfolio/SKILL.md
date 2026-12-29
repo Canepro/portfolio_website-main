@@ -148,7 +148,13 @@ restoration receipt separately; a dirty experiment is never clean-commit proof.
 ## Evidence and cleanup
 
 Require `ok: true` and `clean: true` in `verdict.json`, then inspect every PNG
-named in `browser/run.json`.
+named in `browser/run.json`. This lays them all out at a readable size, light
+beside dark:
+
+```sh
+node .agents/skills/verify-portfolio/scripts/contact-sheets.mjs /absolute/new-run/browser /absolute/new-run/sheets
+```
+
 Record `visual-review.md` with reviewer, revision, captures, findings and limits.
 Automated PASS does not claim visual approval. Retain build, server, contract
 and browser logs, fingerprints, screenshots and failure verdicts outside Git.
