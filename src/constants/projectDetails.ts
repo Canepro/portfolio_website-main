@@ -70,11 +70,11 @@ The [main test run](https://github.com/Canepro/agent-core/actions/runs/496437929
 
 I [put pattern matching first](/blog/2026-03-28-why-pattern-first-beat-model-first-in-pipelinehealer). A known error follows a rule I can test. The model helps with ambiguous logs. In safe mode, a known fix can become a pull request. Other failures go to an issue for review. That leaves more for a person to check, but limits what the service can change.
 
-## A failed install, end to end
+## A missing dependency, end to end
 
-1. I asked npm to install a version of left-pad that did not exist.
-2. A rule recognised the registry's 404 response and skipped the model call.
-3. PipelineHealer removed the bad entry on a branch and opened [pull request #91](/blog/2026-03-03-pipelinehealer-webhook-to-pull-request) for review.`,
+1. The recorded workflow failed because left-pad was required but undeclared ([issue #89](https://github.com/Canepro/pipelinehealer-demo/issues/89)).
+2. PipelineHealer proposed adding the missing dependency in [PR #91](https://github.com/Canepro/pipelinehealer-demo/pull/91/files).
+3. PR #91 closed without merging; see the [full write-up](/blog/2026-03-03-pipelinehealer-webhook-to-pull-request).`,
     technologies: {
       Backend: ['Python', 'FastAPI'],
       Frontend: ['React', 'TypeScript'],

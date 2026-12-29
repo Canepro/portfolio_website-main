@@ -143,7 +143,7 @@ function SelectedWork() {
           </ProjectTitle>
           <p className="project-summary mb-6">
             I built a Go command-line tool to set up a fresh lab VM or workstation. It installs the
-            tools I need without admin rights and protects running labs.
+            tools I need without admin rights and can protect chosen labs.
           </p>
           <LabStudy />
           <ProjectLinks slug="labrig" repo="labrig" />
