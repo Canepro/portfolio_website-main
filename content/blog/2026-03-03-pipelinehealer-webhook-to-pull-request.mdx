@@ -25,7 +25,7 @@ I ran this from my terminal:
 gh workflow run CI --repo Canepro/pipelinehealer-demo --field failure_type=dependency
 ```
 
-The demo repo's CI workflow has a dispatch input for simulated failures. One dependency-failure example is a registry 404 for a nonexistent package. The public investigation of [run 22045680912](https://github.com/Canepro/pipelinehealer-demo/actions/runs/22045680912), however, records a different dependency failure: `left-pad` was required but not declared. The public artifacts do not establish that the registry-404 example was the error for this run.
+The demo repo's CI workflow has a dispatch input for simulated failures. One dependency-failure example is a registry 404 for a nonexistent package. The public investigation of [run 22045680912 (recorded in issue #89)](https://github.com/Canepro/pipelinehealer-demo/issues/89), however, records a different dependency failure: `left-pad` was required but not declared. The public artifacts do not establish that the registry-404 example was the error for this run.
 
 GitHub fires a `workflow_run.completed` webhook to PipelineHealer's backend on Azure Container Apps.
 
