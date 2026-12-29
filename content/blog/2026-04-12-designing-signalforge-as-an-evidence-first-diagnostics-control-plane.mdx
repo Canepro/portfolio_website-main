@@ -11,6 +11,8 @@ Logs sit in one tool. API responses in another. Dashboards show part of the pict
 
 SignalForge started from that gap. Collect and normalise evidence first. Add AI only where it helps triage, not as the whole product.
 
+This records the April 2026 implementation. The hosted demo has since been retired; the [case study](/projects/signalforge) preserves the recorded interface and links to the source.
+
 ## The Problem
 
 A lot of "AI for operations" tooling leads with the assistant layer.
@@ -27,7 +29,7 @@ One of the strongest architectural choices there was keeping deterministic handl
 
 SignalForge takes the same instinct into a different domain.
 
-Instead of focusing on remediation, the current product line is centered on:
+Instead of focusing on remediation, the product scope at the time centred on:
 
 - evidence ingestion
 - deterministic analysis
@@ -42,7 +44,7 @@ That scope is intentional. Structured diagnosis comes before any claim of autono
 The public shape of SignalForge maps to that split:
 
 - the control plane repo: [Canepro/signalforge](https://github.com/Canepro/signalforge)
-- the live app: [signalforge.canepro.me](https://signalforge.canepro.me/)
+- the recorded product interface: [SignalForge case study](/projects/signalforge)
 - the runtime lane: [Canepro/signalforge-agent](https://github.com/Canepro/signalforge-agent)
 - the collection lane: [Canepro/signalforge-collectors](https://github.com/Canepro/signalforge-collectors)
 
@@ -55,15 +57,15 @@ That separation is useful because it makes the boundaries more legible:
 
 The goal is inspectability, not a chatbot surface that hides the pipeline.
 
-Here is the kind of diagnostics surface I want this product line to make normal: a clear overview, inspectable run detail, and compare workflows that help an operator reason about drift instead of guessing.
+Here is the kind of diagnostics surface I wanted this product line to make normal: a clear overview, inspectable run detail, and compare workflows that help an operator reason about drift instead of guessing.
 
-![SignalForge diagnostics overview page from the live app.](/images/signalforge-home-real.png)
+![Recorded SignalForge diagnostics overview page.](/images/signalforge-home-real.png)
 
-*Live SignalForge overview showing recent runs, sources, and operator entry points.*
+*Recorded overview showing recent runs, sources and operator entry points.*
 
-![SignalForge run detail page from the live app.](/images/signalforge-run-real.png)
+![Recorded SignalForge run detail page.](/images/signalforge-run-real.png)
 
-*Live run detail page showing findings, operator signals, and analysis metadata for a specific target.*
+*Recorded run detail showing findings, operator signals and analysis metadata for a specific target.*
 
 ## The Hard Parts
 
@@ -77,17 +79,17 @@ Collecting evidence explicitly, making structured analysis useful on its own, an
 
 ## What Changed
 
-Public artifacts are still early, but they line up:
+The public artifacts from that period line up:
 
-- Live app at [signalforge.canepro.me](https://signalforge.canepro.me/)
+- Recorded interface in the [case study](/projects/signalforge)
 - Repos split by role: [control plane](https://github.com/Canepro/signalforge), [agent](https://github.com/Canepro/signalforge-agent), [collectors](https://github.com/Canepro/signalforge-collectors)
-- Compare view in the app shows drift between runs (screenshot below)
+- The recorded compare view shows how drift between runs was presented (screenshot below)
 
 A compare view beats marketing copy here because it shows what "drift" means in the product, not in a slide.
 
-![SignalForge compare view from the live app.](/images/signalforge-compare-real.png)
+![Recorded SignalForge compare view.](/images/signalforge-compare-real.png)
 
-*Live compare page showing the product’s drift-analysis path from one run to the next.*
+*Recorded compare page showing the drift-analysis path from one run to the next.*
 
 ## What I Would Keep
 
@@ -97,6 +99,8 @@ Keep collection and structured analysis as the foundation. AI stays optional and
 
 Ship proof faster:
 
-- More screenshots of live flows
+- More screenshots of verified flows
 - One architecture diagram on the repo
 - Keep README boundaries aligned with what each repo actually does
+
+The [May access-model follow-up](/blog/2026-05-29-giving-an-ai-agent-just-enough-access-in-signalforge) describes the later opt-in action design.

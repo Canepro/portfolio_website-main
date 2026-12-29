@@ -7,6 +7,8 @@ tags: ["kubernetes", "gitops", "argocd", "terraform", "aks", "jenkins", "migrati
 
 This migration moved Rocket.Chat from an older AKS cluster to a new personal one while keeping Argo CD and Jenkins on OKE, preserving the database, and cutting DNS only after the new stack was healthy.
 
+This records the March 2026 personal sandbox migration. The hosted environments described here have since been retired; the [platform archive](/systems) preserves this work.
+
 Related project pages: [Rocket.Chat on Kubernetes](/projects/rocketchat-kubernetes-enterprise), [GitOps migration](/projects/rocketchat-microservices-migration), [hybrid control plane](/projects/hybrid-cloud-gitops-control-plane).
 
 ## The Intended End State
@@ -32,12 +34,7 @@ There were four non-negotiable pieces.
 
 ### 1. Terraform state had to stop being local
 
-Before the migration could touch identities, Key Vault, schedules, or cluster configuration, the main stack had to be on a real remote backend:
-
-- resource group: `rg-canepro-tfstate`
-- storage account: `caneprotfgmhl5a`
-- container: `tfstate`
-- key: `aks.terraform.tfstate`
+Before changing identities, Key Vault, schedules or cluster configuration, I moved the main stack's Terraform state to a separate Azure Storage backend, outside the workload resource group.
 
 This was the first move because every other step depended on it being safe to collaborate on state and impossible to trample it accidentally.
 
@@ -97,17 +94,13 @@ MongoDB came up on the new cluster, the rescued dump restored cleanly, and Rocke
 - rooms
 - messages
 
-If a stateful migration step is boring, that is usually success.
+These were application-level checks of this restore, not a full disaster recovery test. If a stateful migration step is boring, that is usually success.
 
 ## The Subtle Bug Was the Automation Schedule
 
 The most interesting Terraform bug was not about compute, networking, or identity. It was about time.
 
-The intended AKS schedule was:
-
-- start: `13:30` Europe/London
-- stop: `16:15` Europe/London
-- weekdays only
+The intended AKS schedule was a weekday start and stop window in Europe/London local time.
 
 But Azure was still running the old window. The root cause was a classic “stability hack becomes a correctness bug” problem:
 
@@ -132,7 +125,7 @@ Only after the following were true did I move traffic:
 
 Then the DNS change was simple:
 
-- point `k8.canepro.me` at the new Traefik public IP
+- point the existing hostname at the new ingress
 - confirm public resolution
 - confirm `HTTP 200`
 - retire the old AKS registration afterward
@@ -147,7 +140,7 @@ DNS is the last step, not the plan.
 4. **Keep control plane, workload cluster, and Terraform state separate** for safer rollback.
 5. **Standing the environment up again** is the fastest audit of declarative truth.
 
-## Final state
+## Final state at the time of cutover
 
 - Rocket.Chat live on the new AKS cluster
 - OKE still runs Argo CD and Jenkins
