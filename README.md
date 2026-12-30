@@ -11,7 +11,7 @@ Next.js portfolio for platform reliability work. Live at [portfolio.canepro.me](
 Source for the live site and the infrastructure that builds and runs it.
 
 - `/projects`: case studies (Agent Core, PipelineHealer, GitOps, SignalForge and Rocket.Chat)
-- `/systems`: hub-and-spoke map. OKE runs Argo CD and Grafana; AKS runs Jenkins agents and Rocket.Chat
+- `/systems`: Platform archive for the retired OKE and AKS deployments, with source, diagrams and recorded evidence.
 - `/blog`: MDX on CI/CD, Kubernetes, and observability
 - `/api/metrics`: custom Prometheus exporter. Grafana Faro handles RUM
 
@@ -51,7 +51,7 @@ Keep `.env.local` while you validate the Infisical route. A moved checkout can u
 
 ## Stack
 
-Next.js App Router, React 19, TypeScript, Tailwind with CSS variables, MDX blog. Production on Netlify. CI via Jenkins on Kubernetes.
+Next.js App Router, React 19, TypeScript, Tailwind with CSS variables, MDX blog. Production on Netlify. GitHub Actions runs repository build and verification checks.
 
 UI primitives: `src/components/ui/*`. Page layout: `src/components/layout/*` (`PageShell`, `SectionCard`, `SectionHeader`).
 
