@@ -1,5 +1,5 @@
 # ---- build stage ----
-FROM docker.io/oven/bun:1.3.5-alpine AS build
+FROM docker.io/oven/bun:1.4.4-alpine AS build
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV HUSKY=0
@@ -12,7 +12,7 @@ COPY . .
 RUN bun run build
 
 # ---- run stage ----
-FROM docker.io/oven/bun:1.3.5-alpine
+FROM docker.io/oven/bun:1.4.4-alpine
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV HUSKY=0
