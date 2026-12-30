@@ -61,7 +61,7 @@ spec:
   // These match the project's package.json requirements
   environment {
     NODE_VERSION = '22.23.4'      // Node.js version (matches local dev)
-    BUN_TAG = 'bun-v1.3.5'   // Bun release tag (passed to installer). Override with BUN_TAG_OVERRIDE.
+    BUN_TAG = 'bun-v1.4.4'   // Bun release tag (passed to installer). Override with BUN_TAG_OVERRIDE.
   }
 
   stages {
