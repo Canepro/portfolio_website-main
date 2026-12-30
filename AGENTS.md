@@ -147,7 +147,7 @@ Lesson learned: avoid downgrading `remark-gfm` to v3; it can break MDX compilati
     - Container build via `kaniko` with `--no-push` (builds without requiring Docker-in-Docker)
       - The kaniko stage writes to `"$WORKSPACE/.kaniko-build.log"` and tails periodically to keep logs readable and the durable-task heartbeat alive.
   - Tool versions are pinned for reproducibility:
-    - Bun: `1.3.5` (matches `package.json` and `Dockerfile`)
+    - Bun: `1.4.4` (matches `package.json` and `Dockerfile`)
   - Next.js 15 may add `/// <reference path="./.next/types/routes.d.ts" />` to `next-env.d.ts`.
     - `bun run typecheck` runs `scripts/ensure-next-routes-types.js` first to create a tiny stub so typecheck is deterministic even in a clean workspace.
 

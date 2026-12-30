@@ -25,7 +25,7 @@ Notes:
    Build command: bun run build
    Publish directory: .next (auto-managed by Next.js runtime)
    Node version: 22.23.4
-   Bun version: 1.3.5 (pinned via `BUN_VERSION` and `bun.lock`)
+   Bun version: 1.4.4 (pinned via `BUN_VERSION` and `bun.lock`)
    ```
 
 3. **Set Environment Variables** (see Configuration section below)
@@ -58,7 +58,7 @@ docker run --rm -p 3000:3000 --name portfolio-test localhost/portfolio:test
 
 Notes:
 
-- This repo’s `Dockerfile` uses **Bun** (`docker.io/oven/bun:1.3.5-alpine`) and runs as a **non-root** user.
+- This repo’s `Dockerfile` uses **Bun** (`docker.io/oven/bun:1.4.4-alpine`) and runs as a **non-root** user.
 - If you build with **Podman** in OCI format, Docker `HEALTHCHECK` metadata may be ignored. Use Docker format if you want healthchecks preserved: `podman build --format docker -t portfolio:test .`
 
 ## ⚙️ Configuration
@@ -106,7 +106,7 @@ Create a `netlify.toml` file in your project root:
 
 [build.environment]
   NODE_VERSION = "22.23.4"
-  BUN_VERSION = "1.3.5"
+  BUN_VERSION = "1.4.4"
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"

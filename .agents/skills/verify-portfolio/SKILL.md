@@ -11,7 +11,7 @@ global skill library and all existing review and publication authority.
 
 ## Prepare
 
-Use Bun 1.3.5 and a supported Node release from CONTRIBUTING.md. Install with
+Use Bun 1.4.4 and a supported Node release from CONTRIBUTING.md. Install with
 `bun install --frozen-lockfile`, then `bunx playwright install chromium` if
 needed. No secrets are needed. Native public reader telemetry may still load.
 
