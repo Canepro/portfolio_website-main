@@ -64,7 +64,7 @@ spec:
         sh '''
           # Jenkins executes `sh` steps using /bin/sh; avoid bash-only options like `pipefail`.
           set -eu
-          BUN_TAG="${BUN_TAG_OVERRIDE:-bun-v1.3.5}"
+          BUN_TAG="${BUN_TAG_OVERRIDE:-bun-v1.4.4}"
 
           apt-get update
           apt-get install -y --no-install-recommends unzip curl ca-certificates
