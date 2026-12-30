@@ -6,7 +6,7 @@ The worker schedule is Monday, Wednesday, and Friday at 09:00 UTC, bound to the 
 
 ## Run and review
 
-Install with Bun 1.3.5, then `bunx playwright install chromium`. Execute:
+Install with Bun 1.4.4, then `bunx playwright install chromium`. Execute:
 
 ```sh
 node scripts/ui-smoke.mjs --output /path/to/run
@@ -47,6 +47,6 @@ The originating Mira thread owns integration. A child fix task receives the issu
 
 Load mira-mode and maintain the task ledger. Verify this host is `mira-oci-worker`, read `t3-usage`, and enforce the weekly stop rule above. Use one thread, with no side work. Reuse active work and do not duplicate a pending fix or smoke run.
 
-The installed worker checkout is `/home/ubuntu/.local/share/mira/portfolio-ui-smoke/repo`. Add `/home/ubuntu/.local/share/mira/portfolio-ui-smoke/bin` to this command's PATH for the task-owned Bun 1.3.5 binary. Inspect status first. If clean, fetch `origin/main` and detach at the fetched head, run `bun install --frozen-lockfile`, and verify Chromium is installed. Preserve unrelated changes and report a dirty checkout rather than resetting it. Choose a new run directory under `/home/ubuntu/.local/share/mira/portfolio-ui-smoke/runs/`; the runner rejects an existing directory.
+The installed worker checkout is `/home/ubuntu/.local/share/mira/portfolio-ui-smoke/repo`. Add `/home/ubuntu/.local/share/mira/portfolio-ui-smoke/bin` to this command's PATH for the task-owned Bun 1.4.4 binary. Inspect status first. If clean, fetch `origin/main` and detach at the fetched head, run `bun install --frozen-lockfile`, and verify Chromium is installed. Preserve unrelated changes and report a dirty checkout rather than resetting it. Choose a new run directory under `/home/ubuntu/.local/share/mira/portfolio-ui-smoke/runs/`; the runner rejects an existing directory.
 
 Execute the runner, inspect the screenshots, repeat any suspect journey, write the visual review, finalize once, and publish confirmed production findings unless the run turned up a privacy or security concern. Route findings as described above. Retain a zero-finding report when appropriate. Use the provider selector and live model catalog to delegate the remaining frontend fixes in the required order. Process resulting PRs with full reviews and repo checks, merge on green where authorized, and verify the live changed path. Keep gaps and holds visible. Run the requested retro, report the run output and merge links to Velora, and end the turn with a Proof line.
