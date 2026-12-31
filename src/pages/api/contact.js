@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer';
+import { getClientIp } from '../../lib/client-ip.js';
 import { recordContactSubmission } from '../../lib/portfolio-metrics.js';
 
 // Simple in-memory rate limiter (per-IP) for basic abuse protection
@@ -90,10 +91,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const ip =
-    req.headers['x-forwarded-for']?.toString().split(',')[0].trim() ||
-    req.socket?.remoteAddress ||
-    'unknown';
+  const ip = getClientIp(req);
 
   if (isRateLimited(ip)) {
     return res.status(429).json({ error: 'Too many requests' });

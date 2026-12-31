@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import metrics from '../src/pages/api/metrics.js';
+import contact from '../src/pages/api/contact.js';
+import { getClientIp } from '../src/lib/client-ip.js';
+import { portfolioMetrics } from '../src/lib/portfolio-metrics.js';
 
 const site = 'https://portfolio.canepro.me';
 for (const name of [
@@ -36,7 +39,7 @@ async function call(method, body, headers = {}) {
 }
 const host = 'portfolio.canepro.me';
 const post = (headers, body = { metric_type: 'project_view' }) =>
-  call('POST', body, { host, 'x-forwarded-for': '192.0.2.' + ++sequence, ...headers });
+  call('POST', body, { host, 'x-nf-client-connection-ip': '192.0.2.' + ++sequence, ...headers });
 
 // Browser requests from the site itself are counted without any additional setting.
 assert.equal((await post({ origin: site })).statusCode, 200);
@@ -87,7 +90,7 @@ const realNow = Date.now;
 let now = realNow();
 Date.now = () => now;
 try {
-  const limited = { host, origin: site, 'x-forwarded-for': '198.51.100.1, 203.0.113.9' };
+  const limited = { host, origin: site, 'x-nf-client-connection-ip': '198.51.100.1' };
   for (let i = 0; i < 30; i++) {
     assert.equal((await call('POST', { metric_type: 'project_view' }, limited)).statusCode, 200);
   }
@@ -99,7 +102,7 @@ try {
       await call(
         'POST',
         { metric_type: 'project_view' },
-        { ...limited, 'x-forwarded-for': '198.51.100.2' }
+        { ...limited, 'x-nf-client-connection-ip': '198.51.100.2' }
       )
     ).statusCode,
     200
@@ -117,7 +120,7 @@ try {
       {
         host,
         origin: site,
-        'x-forwarded-for': '10.0.' + Math.floor(i / 250) + '.' + (i % 250),
+        'x-nf-client-connection-ip': '10.0.' + Math.floor(i / 250) + '.' + (i % 250),
       }
     );
     assert.equal(res.statusCode, 200);
@@ -128,4 +131,100 @@ try {
   assert.equal((await call('POST', { metric_type: 'project_view' }, limited)).statusCode, 429);
 } finally {
   Date.now = realNow;
+}
+
+// A caller-supplied x-forwarded-for must not change the rate-limit bucket.
+{
+  const realNow = Date.now;
+  let now = realNow() + 120 * 1000;
+  Date.now = () => now;
+  try {
+    assert.equal(
+      getClientIp({
+        headers: {
+          'x-nf-client-connection-ip': '198.51.100.50',
+          'x-forwarded-for': '203.0.113.1',
+        },
+      }),
+      '198.51.100.50'
+    );
+    for (const headers of [
+      {},
+      { 'x-forwarded-for': '203.0.113.2' },
+      { 'x-nf-client-connection-ip': ' ' },
+    ]) {
+      assert.equal(getClientIp({ headers, socket: { remoteAddress: '192.0.2.200' } }), 'unknown');
+    }
+
+    const before = portfolioMetrics.unique_visitors.size;
+    for (let i = 0; i < 30; i++) {
+      const res = await call(
+        'POST',
+        { metric_type: 'page_view', metadata: { page: 'home' } },
+        {
+          host,
+          origin: site,
+          'x-nf-client-connection-ip': '198.51.100.50',
+          'x-forwarded-for': '203.0.113.' + i,
+        }
+      );
+      assert.equal(res.statusCode, 200);
+    }
+    assert.equal(
+      (
+        await call(
+          'POST',
+          { metric_type: 'page_view' },
+          {
+            host,
+            origin: site,
+            'x-nf-client-connection-ip': '198.51.100.50',
+            'x-forwarded-for': '203.0.113.99',
+          }
+        )
+      ).statusCode,
+      429
+    );
+
+    // Without the Netlify header, all requests share the unknown bucket.
+    for (let i = 0; i < 30; i++) {
+      const res = await call(
+        'POST',
+        { metric_type: 'page_view' },
+        { host, origin: site, 'x-forwarded-for': '203.0.113.' + i }
+      );
+      assert.equal(res.statusCode, 200);
+    }
+    assert.equal(
+      (await call('POST', { metric_type: 'page_view' }, { host, origin: site })).statusCode,
+      429
+    );
+    assert.equal(portfolioMetrics.unique_visitors.size, before + 2);
+    assert.ok(portfolioMetrics.unique_visitors.has('198.51.100.50'));
+    assert.ok(portfolioMetrics.unique_visitors.has('unknown'));
+
+    async function contactStatus(headers) {
+      const res = {
+        status(code) {
+          this.code = code;
+          return this;
+        },
+        json(value) {
+          this.body = value;
+        },
+      };
+      // An invalid body stops before delivery but still counts toward the limit.
+      await contact({ method: 'POST', headers, body: {} }, res);
+      return res.code;
+    }
+    for (const base of [{ 'x-nf-client-connection-ip': '198.51.100.60' }, {}]) {
+      for (let i = 0; i < 5; i++) {
+        assert.equal(await contactStatus({ ...base, 'x-forwarded-for': '203.0.113.' + i }), 400);
+      }
+      assert.equal(await contactStatus({ ...base, 'x-forwarded-for': '203.0.113.99' }), 429);
+    }
+    assert.equal(await contactStatus({ 'x-nf-client-connection-ip': '198.51.100.61' }), 400);
+  } finally {
+    Date.now = realNow;
+  }
 }

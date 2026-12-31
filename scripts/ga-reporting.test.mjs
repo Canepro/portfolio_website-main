@@ -23,7 +23,7 @@ async function request(method, body) {
     {
       method,
       body,
-      headers: { 'x-forwarded-for': '127.0.0.1', origin: 'https://portfolio.canepro.me' },
+      headers: { 'x-nf-client-connection-ip': '127.0.0.1', origin: 'https://portfolio.canepro.me' },
     },
     res
   );

@@ -27,7 +27,7 @@ async function submit(status, html = '', body = fields) {
     },
   };
   await contact(
-    { method: 'POST', headers: { 'x-forwarded-for': '192.0.2.' + ++sequence }, body },
+    { method: 'POST', headers: { 'x-nf-client-connection-ip': '192.0.2.' + ++sequence }, body },
     res
   );
   return res;

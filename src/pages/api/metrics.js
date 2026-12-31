@@ -1,3 +1,4 @@
+import { getClientIp } from '../../lib/client-ip.js';
 import { portfolioMetrics } from '../../lib/portfolio-metrics.js';
 
 // Helper to convert metrics to Prometheus format
@@ -118,15 +119,6 @@ const RATE_LIMIT_MAX = 30;
 const RATE_LIMIT_MAX_ENTRIES = 1000;
 const requestLog = new Map();
 
-function clientIp(req) {
-  const forwarded = req.headers?.['x-forwarded-for'];
-  const first = (Array.isArray(forwarded) ? forwarded[0] : forwarded)
-    ?.toString()
-    .split(',')[0]
-    .trim();
-  return first || req.socket?.remoteAddress || req.connection?.remoteAddress || 'unknown';
-}
-
 function rateLimitRetryAfter(ip) {
   const now = Date.now();
   const entry = requestLog.get(ip);
@@ -162,7 +154,7 @@ export default async function handler(req, res) {
         return res.status(403).json({ error: 'Forbidden' });
       }
       {
-        const retryAfter = rateLimitRetryAfter(clientIp(req));
+        const retryAfter = rateLimitRetryAfter(getClientIp(req));
         if (retryAfter) {
           res.setHeader('Retry-After', String(retryAfter));
           return res.status(429).json({ error: 'Too many requests' });
@@ -171,10 +163,7 @@ export default async function handler(req, res) {
       // Accept metric updates from client-side tracking
       try {
         const { metric_type, metric_value, metadata = {} } = req.body;
-        const clientIP =
-          req.headers['x-forwarded-for'] ||
-          req.connection.remoteAddress ||
-          req.socket.remoteAddress;
+        const clientIP = getClientIp(req);
 
         // Update metrics based on type
         switch (metric_type) {
