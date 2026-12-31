@@ -164,7 +164,10 @@ export default async function handler(req, res) {
     if (base) {
       await fetch(new URL('/api/metrics', base), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-metrics-secret': process.env.METRICS_POST_SECRET || '',
+        },
         signal: AbortSignal.timeout(1000),
         body: JSON.stringify({
           metric_type: 'contact_submission',

@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import metrics from '../src/pages/api/metrics.js';
 
+// POST needs the server-side secret header.
+process.env.METRICS_POST_SECRET = 'test-metrics-secret';
+
 // Exercise the same process for both requests. A new function instance starts at zero.
 async function request(method, body) {
   const res = {
@@ -19,7 +22,14 @@ async function request(method, body) {
       this.body = value;
     },
   };
-  await metrics({ method, body, headers: { 'x-forwarded-for': '127.0.0.1' } }, res);
+  await metrics(
+    {
+      method,
+      body,
+      headers: { 'x-forwarded-for': '127.0.0.1', 'x-metrics-secret': 'test-metrics-secret' },
+    },
+    res
+  );
   assert.equal(res.statusCode, 200);
   return res;
 }

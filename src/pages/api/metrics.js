@@ -1,3 +1,5 @@
+import { timingSafeEqual } from 'node:crypto';
+
 // The public exporter counts events in this function instance only.
 // Google Analytics collects browser events separately and keeps reports private.
 const portfolioMetrics = {
@@ -104,6 +106,17 @@ function toPrometheusFormat(metrics) {
   return lines.join('\n') + '\n';
 }
 
+// POST is for server-side callers only. They send the METRICS_POST_SECRET value
+// in the x-metrics-secret header. With no secret configured, POST is refused.
+function postAllowed(req) {
+  const expected = process.env.METRICS_POST_SECRET || '';
+  const given = req.headers['x-metrics-secret'];
+  if (!expected || typeof given !== 'string') return false;
+  const a = Buffer.from(given);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
 export default async function handler(req, res) {
   const { method } = req;
 
@@ -115,7 +128,10 @@ export default async function handler(req, res) {
       break;
 
     case 'POST':
-      // Accept metric updates from client-side tracking
+      if (!postAllowed(req)) {
+        return res.status(401).json({ error: 'Unauthorized' });
+      }
+      // Accept metric updates from server-side callers
       try {
         const { metric_type, metric_value, metadata = {} } = req.body;
         const clientIP =
