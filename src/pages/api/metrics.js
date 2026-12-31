@@ -1,45 +1,5 @@
-// The public exporter counts events in this function instance only.
-// Google Analytics collects browser events separately and keeps reports private.
-const portfolioMetrics = {
-  // ========================================
-  // PAGE VIEW METRICS
-  // ========================================
-  page_views_total: 0, // Total site visits across all pages
-  page_views_home: 0, // Home page specific visits
-  page_views_projects: 0, // Projects page visits
-  page_views_contact: 0, // Contact page visits
-
-  // ========================================
-  // PORTFOLIO DEMONSTRATION ENGAGEMENT
-  // ========================================
-  demo_clicks_total: 0, // Total clicks on live demo buttons
-  demo_clicks_chat: 0, // Clicks on chat/demo buttons (sandbox links may vary)
-  demo_clicks_dashboard: 0, // Clicks on monitoring dashboard demo
-
-  // ========================================
-  // BUSINESS CONVERSION METRICS
-  // ========================================
-  contact_form_submissions: 0, // Lead generation through contact form
-  project_views_total: 0, // Individual project detail page views
-
-  // ========================================
-  // PERFORMANCE & USER EXPERIENCE
-  // ========================================
-  page_load_samples: 0,
-  avg_page_load_time: 0, // Average page load time in milliseconds
-  bounce_rate: 0, // Percentage of single-page sessions
-
-  // ========================================
-  // VISITOR ANALYTICS
-  // ========================================
-  unique_visitors: new Set(), // Unique IP addresses (privacy-conscious tracking)
-  current_active_users: 0, // Real-time active user count
-
-  // ========================================
-  // SYSTEM METADATA
-  // ========================================
-  last_updated: Date.now(), // Unix timestamp of last metrics update
-};
+import { getClientIp } from '../../lib/client-ip.js';
+import { portfolioMetrics } from '../../lib/portfolio-metrics.js';
 
 // Helper to convert metrics to Prometheus format
 function toPrometheusFormat(metrics) {
@@ -104,6 +64,81 @@ function toPrometheusFormat(metrics) {
   return lines.join('\n') + '\n';
 }
 
+// Only pages served by this site itself may send metric updates.
+function parseOrigin(value) {
+  if (typeof value !== 'string' || !value) return null;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
+    if (url.username || url.password) return null;
+    return url;
+  } catch {
+    return null;
+  }
+}
+
+function matchesSite(url, headers) {
+  const configured = [
+    'https://portfolio.canepro.me',
+    process.env.NEXT_PUBLIC_SITE_URL,
+    process.env.SITE_URL,
+    process.env.URL,
+    process.env.DEPLOY_PRIME_URL,
+    process.env.DEPLOY_URL,
+    process.env.NETLIFY_FORM_ORIGIN,
+  ];
+  if (configured.some(value => parseOrigin(value)?.origin === url.origin)) return true;
+
+  // Use the Host header, never x-forwarded-host. This covers deploy previews and local runs.
+  const host = headers.host;
+  if (typeof host !== 'string' || !host) return false;
+  const target = parseOrigin(url.protocol + '//' + host);
+  if (!target || target.pathname !== '/' || target.search || target.hash) return false;
+  if (url.protocol === 'http:' && process.env.NODE_ENV === 'production') {
+    if (!['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) return false;
+  }
+  return target.host === url.host;
+}
+
+function isSameOrigin(req) {
+  const headers = req.headers || {};
+  if (headers.origin !== undefined) {
+    const url = parseOrigin(headers.origin);
+    return Boolean(url) && url.origin === headers.origin && matchesSite(url, headers);
+  }
+  if (headers.referer !== undefined) {
+    const url = parseOrigin(headers.referer);
+    return Boolean(url) && matchesSite(url, headers);
+  }
+  return headers['sec-fetch-site'] === 'same-origin';
+}
+
+// Per instance, like the counters themselves. Resets when the instance restarts.
+const RATE_LIMIT_WINDOW_MS = 60 * 1000;
+const RATE_LIMIT_MAX = 30;
+const RATE_LIMIT_MAX_ENTRIES = 1000;
+const requestLog = new Map();
+
+function rateLimitRetryAfter(ip) {
+  const now = Date.now();
+  const entry = requestLog.get(ip);
+  if (entry && now < entry.resetAt) {
+    if (entry.count >= RATE_LIMIT_MAX) {
+      return Math.max(1, Math.ceil((entry.resetAt - now) / 1000));
+    }
+    entry.count++;
+    return 0;
+  }
+
+  if (entry) requestLog.delete(ip);
+  // Entries are inserted in the order their windows end.
+  while (requestLog.size >= RATE_LIMIT_MAX_ENTRIES) {
+    requestLog.delete(requestLog.keys().next().value);
+  }
+  requestLog.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+  return 0;
+}
+
 export default async function handler(req, res) {
   const { method } = req;
 
@@ -115,13 +150,20 @@ export default async function handler(req, res) {
       break;
 
     case 'POST':
+      if (!isSameOrigin(req)) {
+        return res.status(403).json({ error: 'Forbidden' });
+      }
+      {
+        const retryAfter = rateLimitRetryAfter(getClientIp(req));
+        if (retryAfter) {
+          res.setHeader('Retry-After', String(retryAfter));
+          return res.status(429).json({ error: 'Too many requests' });
+        }
+      }
       // Accept metric updates from client-side tracking
       try {
         const { metric_type, metric_value, metadata = {} } = req.body;
-        const clientIP =
-          req.headers['x-forwarded-for'] ||
-          req.connection.remoteAddress ||
-          req.socket.remoteAddress;
+        const clientIP = getClientIp(req);
 
         // Update metrics based on type
         switch (metric_type) {

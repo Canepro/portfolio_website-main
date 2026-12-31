@@ -19,7 +19,14 @@ async function request(method, body) {
       this.body = value;
     },
   };
-  await metrics({ method, body, headers: { 'x-forwarded-for': '127.0.0.1' } }, res);
+  await metrics(
+    {
+      method,
+      body,
+      headers: { 'x-nf-client-connection-ip': '127.0.0.1', origin: 'https://portfolio.canepro.me' },
+    },
+    res
+  );
   assert.equal(res.statusCode, 200);
   return res;
 }

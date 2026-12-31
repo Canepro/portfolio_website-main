@@ -1,4 +1,6 @@
 import nodemailer from 'nodemailer';
+import { getClientIp } from '../../lib/client-ip.js';
+import { recordContactSubmission } from '../../lib/portfolio-metrics.js';
 
 // Simple in-memory rate limiter (per-IP) for basic abuse protection
 const RATE_LIMIT_WINDOW_MS = 60 * 1000; // 1 minute
@@ -32,35 +34,6 @@ function escapeHtml(input = '') {
 
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
-}
-
-function getTrustedBaseUrl() {
-  const candidates = [
-    // Netlify: deploy previews (preferred when available)
-    process.env.DEPLOY_PRIME_URL,
-    // Netlify: primary site URL
-    process.env.URL,
-    // Generic deploy configuration
-    process.env.SITE_URL,
-    process.env.NEXT_PUBLIC_SITE_URL,
-    // Legacy / auth-centric env used in some setups
-    process.env.NEXTAUTH_URL,
-    // Local fallback
-    'http://localhost:3000',
-  ].filter(Boolean);
-
-  for (const raw of candidates) {
-    try {
-      const url = new URL(String(raw));
-      // Only allow http(s) for internal callbacks.
-      if (url.protocol !== 'http:' && url.protocol !== 'https:') continue;
-      return url.origin;
-    } catch {
-      // Ignore invalid candidates.
-    }
-  }
-
-  return null;
 }
 
 async function sendEmail({ name, email, message }) {
@@ -118,10 +91,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const ip =
-    req.headers['x-forwarded-for']?.toString().split(',')[0].trim() ||
-    req.socket?.remoteAddress ||
-    'unknown';
+  const ip = getClientIp(req);
 
   if (isRateLimited(ip)) {
     return res.status(429).json({ error: 'Too many requests' });
@@ -160,18 +130,7 @@ export default async function handler(req, res) {
 
   // A metrics failure must never make a visitor resend an accepted message.
   try {
-    const base = origin || getTrustedBaseUrl();
-    if (base) {
-      await fetch(new URL('/api/metrics', base), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: AbortSignal.timeout(1000),
-        body: JSON.stringify({
-          metric_type: 'contact_submission',
-          metadata: { method: origin ? 'netlify' : 'email', timestamp: Date.now() },
-        }),
-      });
-    }
+    recordContactSubmission();
   } catch {
     console.warn('Contact metric unavailable');
   }
