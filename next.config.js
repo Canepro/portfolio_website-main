@@ -1,5 +1,24 @@
 // next.config.js
 
+// Report-only for now: violations are logged in the browser console, nothing is blocked.
+// Next.js ships inline hydration scripts, so 'unsafe-inline' stays until a nonce-based policy.
+const contentSecurityPolicyReportOnly = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com",
+  "font-src 'self' data:",
+  "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
+  "frame-src 'none'",
+  "worker-src 'self' blob:",
+  "manifest-src 'self'",
+  "media-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'",
+].join('; ');
+
 module.exports = {
   reactStrictMode: true,
   // Netlify provides an immutable, deploy-specific URL at build time.
@@ -37,6 +56,10 @@ module.exports = {
           {
             key: 'Permissions-Policy',
             value: 'camera=(), microphone=(), geolocation=()',
+          },
+          {
+            key: 'Content-Security-Policy-Report-Only',
+            value: contentSecurityPolicyReportOnly,
           },
         ],
       },
