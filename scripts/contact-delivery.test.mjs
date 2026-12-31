@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import contact from '../src/pages/api/contact.js';
+import metrics from '../src/pages/api/metrics.js';
+import { portfolioMetrics } from '../src/lib/portfolio-metrics.js';
 
 const origin = 'https://portfolio-example.netlify.app';
 const fields = {
@@ -13,7 +15,6 @@ async function submit(status, html = '', body = fields) {
   requests.length = 0;
   globalThis.fetch = async (url, options) => {
     requests.push({ url: String(url), ...options });
-    if (new URL(url).pathname === '/api/metrics') throw new Error('Metrics offline');
     return new Response(html, { status });
   };
   const res = {
@@ -39,19 +40,34 @@ try {
   const invalid = await submit(200, '', { ...fields, email: 'invalid' });
   assert.equal(invalid.code, 400);
   assert.equal(requests.length, 0);
-  // A metrics outage must not make anyone resend an accepted message.
+  assert.equal(portfolioMetrics.contact_form_submissions, 0);
   const result = await submit(200, 'Thank you');
   assert.equal(result.code, 200, 'A Netlify submission must work without a mail password');
   assert.equal(result.body.ok, true);
-  const [submission, metric] = requests;
+  const [submission] = requests;
+  assert.equal(requests.length, 1, 'Contact metrics are counted without an HTTP request');
+  assert.equal(portfolioMetrics.contact_form_submissions, 1);
   assert.equal(submission.url, origin + '/__forms.html');
   assert.equal(submission.method, 'POST');
   assert.deepEqual(Object.fromEntries(new URLSearchParams(submission.body)), {
     'form-name': 'portfolio-contact',
     ...fields,
   });
-  assert.equal(JSON.parse(metric.body).metric_type, 'contact_submission');
-  assert.ok(!String(metric.body).includes(fields.email));
+  let exported = '';
+  await metrics(
+    { method: 'GET', headers: {} },
+    {
+      setHeader() {},
+      status() {
+        return this;
+      },
+      send(value) {
+        exported = value;
+      },
+    }
+  );
+  assert.match(exported, /^portfolio_engagement_metrics\{type="contact_submissions"\} 1$/m);
+  assert.ok(!exported.includes(fields.email));
 
   for (const [code, body] of [
     [503, 'Unavailable'],
@@ -62,6 +78,24 @@ try {
     assert.ok(failed.code >= 500);
     assert.equal(requests.length, 1, 'Never retry an uncertain delivery or count it as accepted');
   }
+  assert.equal(portfolioMetrics.contact_form_submissions, 1);
+
+  // A metrics failure must not make anyone resend an accepted message.
+  Object.defineProperty(portfolioMetrics, 'last_updated', {
+    configurable: true,
+    get: () => 0,
+    set() {
+      throw new Error('Metrics unavailable');
+    },
+  });
+  const warnings = console.warn;
+  console.warn = () => {};
+  try {
+    assert.equal((await submit(200, 'Thank you')).code, 200);
+  } finally {
+    console.warn = warnings;
+  }
+
   process.env.NETLIFY_FORM_ORIGIN = 'http://portfolio-example.netlify.app';
   assert.equal((await submit(200)).code, 502);
   assert.equal(requests.length, 0);
