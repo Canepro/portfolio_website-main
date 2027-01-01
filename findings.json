@@ -1,0 +1,353 @@
+{
+  "runId": "2027-01-01T09-00-58-098Z",
+  "revision": "0ef1c6c4065fdd30eb8465adbbf6803cdf039968",
+  "reviewedAt": "2027-01-01T09:03:30.658Z",
+  "reviewer": "Mira (antigravity/gemini-4-neon)",
+  "candidateReview": [
+    {
+      "index": 0,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "1440-dark-1-home.png",
+      "decision": "accept",
+      "reason": "Confirmed by live replay against https://portfolio.canepro.me/: SSR HTML contains \"© 2026 Vincent Mogah\" from the prior 2026 build while client hydration evaluates new Date().getFullYear() as 2027 in src/components/Footer/Footer.tsx inside client component AppShell, raising Minified React error #418 (args[]=text) on every route."
+    },
+    {
+      "index": 1,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "1440-dark-2-projects.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 2,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "1440-dark-3-case-study.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 3,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "1440-dark-4-blog.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 4,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "1440-dark-5-topic-filter.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 5,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "1440-dark-6-article.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 6,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "1440-dark-7-systems.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 7,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "1440-dark-8-contact.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 8,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "1440-dark-9-theme-toggle.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 9,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "1440-light-1-home.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 10,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "1440-light-2-projects.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 11,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "1440-light-3-case-study.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 12,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "1440-light-4-blog.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 13,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "1440-light-5-topic-filter.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 14,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "1440-light-6-article.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 15,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "1440-light-7-systems.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 16,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "1440-light-8-contact.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 17,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "1440-light-9-theme-toggle.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 18,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "390-dark-1-home.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 19,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "390-dark-2-projects.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 20,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "390-dark-3-case-study.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 21,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "390-dark-4-blog.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 22,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "390-dark-5-topic-filter.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 23,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "390-dark-6-article.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 24,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "390-dark-7-systems.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 25,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "390-dark-8-contact.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 26,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "390-dark-9-theme-toggle.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 27,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "390-dark-10-mobile-menu.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 28,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "390-dark-11-menu-navigation.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 29,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "390-light-1-home.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 30,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "390-light-2-projects.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 31,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "390-light-3-case-study.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 32,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "390-light-4-blog.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 33,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "390-light-5-topic-filter.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 34,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "390-light-6-article.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 35,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "390-light-7-systems.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 36,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "390-light-8-contact.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 37,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "390-light-9-theme-toggle.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 38,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "390-light-10-mobile-menu.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    },
+    {
+      "index": 39,
+      "code": "runtime",
+      "target": "browser runtime",
+      "screenshot": "390-light-11-menu-navigation.png",
+      "decision": "reject",
+      "reason": "Duplicate of candidate 0: same site-wide Footer.tsx copyright year hydration mismatch (Minified React error #418) observed across all 40 states; consolidated into one issue."
+    }
+  ],
+  "findings": [
+    {
+      "code": "runtime",
+      "target": "browser runtime",
+      "title": "Site-wide React hydration error #418 from footer copyright year mismatch",
+      "observed": "Every route raises an unhandled browser pageerror on load: Error: Minified React error #418 (args[]=text). Pre-rendered HTML serves \"© 2026 Vincent Mogah\" from the last 2026 build, while client hydration evaluates new Date().getFullYear() in src/components/Footer/Footer.tsx (rendered inside client component src/app/shared/AppShell.tsx) as 2027 on 2027-01-01. Reproduced across all 40 smoke states (desktop and mobile, light and dark) and confirmed via live Playwright replay.",
+      "expected": "Pages hydrate cleanly with zero browser runtime errors across calendar-year boundaries and visitor timezones.",
+      "repro": [
+        "Open https://portfolio.canepro.me/ in Chromium (1440x900, dark or light theme) when the browser clock year differs from the build year (live on 2027-01-01 against the 2026 build).",
+        "Listen for browser pageerror events during initial page load and hydration.",
+        "Compare the raw SSR HTML footer (\"© 2026 Vincent Mogah\") with the hydrated DOM footer (\"© 2027 Vincent Mogah\") and observe the unhandled Minified React error #418 (args[]=text)."
+      ],
+      "screenshot": "1440-dark-1-home.png",
+      "url": "https://portfolio.canepro.me/",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "dark",
+      "fingerprint": "aec483b12648fe3e",
+      "screenshotSha256": "cf4ff165a284893757bfac78f21be0a009b6e387b0ee1ae84832b03b3a271a11"
+    }
+  ],
+  "omitted": 0,
+  "deduplicated": 0
+}
