@@ -9,7 +9,7 @@ export default function Footer() {
     <footer className="border-t border-[color:var(--color-border)]">
       <div className="site-frame flex flex-col gap-6 py-10 text-sm md:flex-row md:items-center md:justify-between">
         <p className="text-[color:var(--color-text-secondary)]">
-          © {new Date().getFullYear()} {profile.name}
+          © {new Date().getUTCFullYear()} {profile.name}
         </p>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-4">
           {github ? (
